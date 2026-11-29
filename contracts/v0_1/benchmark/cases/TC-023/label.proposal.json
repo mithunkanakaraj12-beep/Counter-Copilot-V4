@@ -13,7 +13,7 @@
       ],
       "product": {
         "state": "extracted",
-        "value": "Portland cement",
+        "value": "portland",
         "candidates": [],
         "ambiguity_reason": null,
         "evidence": [
@@ -40,11 +40,18 @@
         ]
       },
       "unit": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "bag",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": []
+        "evidence": [
+          {
+            "source": "body_text",
+            "quote": "bags",
+            "occurrence": 0,
+            "role": "supports"
+          }
+        ]
       },
       "dimensions": {
         "state": "missing",

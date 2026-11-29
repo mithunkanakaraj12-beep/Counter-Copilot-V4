@@ -29,11 +29,20 @@
         }
       },
       "quantity": {
-        "state": "missing",
+        "state": "ambiguous",
         "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
-        "evidence": [],
+        "ambiguity_reason": "number_word",
+        "evidence": [
+          {
+            "communication_id": "56e131a1-fd73-5945-bc57-ee5854d783d9",
+            "source": "body_text",
+            "start": 8,
+            "end": 12,
+            "quote": "some",
+            "role": "supports"
+          }
+        ],
         "extraction_run_id": "f789b850-a04c-5dcf-af15-2cc51f7cd5ec",
         "grounding": {
           "outcome": "accepted",
@@ -81,8 +90,8 @@
             "communication_id": "56e131a1-fd73-5945-bc57-ee5854d783d9",
             "source": "body_text",
             "start": 13,
-            "end": 19,
-            "quote": "2x4x10",
+            "end": 20,
+            "quote": "2x4x10s",
             "role": "supports"
           }
         ],

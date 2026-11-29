@@ -38,17 +38,15 @@
             "communication_id": "695c39e2-0143-5eb5-a7b1-90ed6c6abf36",
             "source": "body_text",
             "start": 4,
-            "end": 6,
-            "quote": "20",
+            "end": 11,
+            "quote": "20 more",
             "role": "supports"
           }
         ],
         "extraction_run_id": "43547e2e-6913-51fd-8009-550bb8363cd7",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "relative"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "unit": {

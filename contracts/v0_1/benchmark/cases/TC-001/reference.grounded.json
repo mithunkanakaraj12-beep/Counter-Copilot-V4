@@ -50,11 +50,20 @@
         }
       },
       "unit": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "piece",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": [],
+        "evidence": [
+          {
+            "communication_id": "f4323c6e-1c52-5af5-a03e-94c92fb6f581",
+            "source": "body_text",
+            "start": 8,
+            "end": 14,
+            "quote": "pieces",
+            "role": "supports"
+          }
+        ],
         "extraction_run_id": "d8095981-a951-5571-8516-44df83dc6e99",
         "grounding": {
           "outcome": "accepted",
@@ -123,26 +132,24 @@
         }
       },
       "grade": {
-        "state": "ambiguous",
-        "value": null,
+        "state": "extracted",
+        "value": "standard",
         "candidates": [],
-        "ambiguity_reason": "unsupported_by_source",
+        "ambiguity_reason": null,
         "evidence": [
           {
             "communication_id": "f4323c6e-1c52-5af5-a03e-94c92fb6f581",
             "source": "body_text",
             "start": 28,
-            "end": 36,
-            "quote": "standard",
+            "end": 42,
+            "quote": "standard grade",
             "role": "supports"
           }
         ],
         "extraction_run_id": "d8095981-a951-5571-8516-44df83dc6e99",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "not_in_evidence"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "treatment": {

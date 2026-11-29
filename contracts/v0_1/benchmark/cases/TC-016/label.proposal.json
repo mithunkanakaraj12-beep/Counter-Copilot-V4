@@ -13,7 +13,7 @@
       ],
       "product": {
         "state": "extracted",
-        "value": "plywood",
+        "value": "plywod",
         "candidates": [],
         "ambiguity_reason": null,
         "evidence": [
@@ -26,25 +26,32 @@
         ]
       },
       "quantity": {
-        "state": "extracted",
-        "value": "1",
+        "state": "ambiguous",
+        "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
+        "ambiguity_reason": "number_word",
         "evidence": [
           {
             "source": "body_text",
-            "quote": "a lift",
+            "quote": "a",
             "occurrence": 0,
             "role": "supports"
           }
         ]
       },
       "unit": {
-        "state": "missing",
+        "state": "ambiguous",
         "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
-        "evidence": []
+        "ambiguity_reason": "unrecognized_term",
+        "evidence": [
+          {
+            "source": "body_text",
+            "quote": "lift",
+            "occurrence": 0,
+            "role": "supports"
+          }
+        ]
       },
       "dimensions": {
         "state": "extracted",

@@ -12,11 +12,18 @@
         }
       ],
       "product": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "posts",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": []
+        "evidence": [
+          {
+            "source": "body_text",
+            "quote": "posts",
+            "occurrence": 0,
+            "role": "supports"
+          }
+        ]
       },
       "quantity": {
         "state": "ambiguous",

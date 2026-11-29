@@ -50,11 +50,20 @@
         }
       },
       "unit": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "piece",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": [],
+        "evidence": [
+          {
+            "communication_id": "dab8de6e-02bf-5be7-8910-e12c161fa9ef",
+            "source": "body_text",
+            "start": 13,
+            "end": 19,
+            "quote": "pieces",
+            "role": "supports"
+          }
+        ],
         "extraction_run_id": "95fc4e32-8672-5523-86a5-92effef7ef6f",
         "grounding": {
           "outcome": "accepted",

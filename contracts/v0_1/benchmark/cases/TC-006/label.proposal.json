@@ -19,11 +19,18 @@
         "evidence": []
       },
       "quantity": {
-        "state": "missing",
+        "state": "ambiguous",
         "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
-        "evidence": []
+        "ambiguity_reason": "number_word",
+        "evidence": [
+          {
+            "source": "body_text",
+            "quote": "some",
+            "occurrence": 0,
+            "role": "supports"
+          }
+        ]
       },
       "unit": {
         "state": "missing",
@@ -40,7 +47,7 @@
         "evidence": [
           {
             "source": "body_text",
-            "quote": "2x4x10",
+            "quote": "2x4x10s",
             "occurrence": 0,
             "role": "supports"
           }

@@ -30,3 +30,10 @@ Append consequential decisions. Do not silently change scope or architecture.
   - The approved U-16 limit of 500 lines applies to decoded email body lines, including blank and quoted lines, after CRLF-to-LF normalization (`EMAIL_BODY_LINES = 500`). Over-limit emails return `413` and are not stored by the application.
   - `MATERIAL_LINES = 500` is kept as a separate contract-level maximum for proposal and request material lines. It is a separate schema/resource limit, not an interpretation of the U-16 email parser limit.
   - The separate names, validation rules, documentation and tests are preserved.
+- **D-016 Ground-truth benchmark, Revision 4 (APPROVED by the project owner, 2026-11-28):** `contracts/v0_1/benchmark/ground_truth.json` is the canonical benchmark for v0.1; the approved text is stored beside it. It supersedes the labels in `gemini_labels.json`, which stay unchanged as historical evidence. Gemini reviewed Revision 3 (as reported by the owner). No schema or parser behaviour changes. No model has been evaluated.
+  - `supports` on the twelve ambiguous fields with one quote means the quote supports the ambiguous field interpretation, not a resolved value.
+  - Line source quotes participate in material-line recall, compared on source, exact quote text, occurrence and role.
+  - Predicted material lines are matched one-to-one against the 32 expected lines. Line order, evidence quote order and candidate order are not scored. Evidence roles must match exactly. Server-computed offsets are not scored.
+  - Exact code-point offsets and occurrence location stay in deterministic reference-parser tests.
+  - Job details are unscored; "framing pkg" (case 24) is outside the recall denominator; attachment warnings are not scored for cases 24 and 29; application warnings are expected but untested.
+  - Accuracy thresholds (U-22) stay open until a real model baseline is measured.

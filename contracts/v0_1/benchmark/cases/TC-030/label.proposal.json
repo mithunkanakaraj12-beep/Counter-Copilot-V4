@@ -21,9 +21,7 @@
       "quantity": {
         "state": "ambiguous",
         "value": null,
-        "candidates": [
-          "100"
-        ],
+        "candidates": [],
         "ambiguity_reason": "approximate",
         "evidence": [
           {

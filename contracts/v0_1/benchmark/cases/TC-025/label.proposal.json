@@ -93,7 +93,7 @@
       ],
       "product": {
         "state": "extracted",
-        "value": "Tyvek housewrap",
+        "value": "tyvek housewrap",
         "candidates": [],
         "ambiguity_reason": null,
         "evidence": [
@@ -113,7 +113,7 @@
         "evidence": [
           {
             "source": "body_text",
-            "quote": "10 rolls",
+            "quote": "10",
             "occurrence": 0,
             "role": "supports"
           }

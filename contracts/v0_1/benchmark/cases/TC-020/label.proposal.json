@@ -47,10 +47,10 @@
         "evidence": []
       },
       "dimensions": {
-        "state": "extracted",
-        "value": "5/4x6x16",
+        "state": "ambiguous",
+        "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
+        "ambiguity_reason": "unreadable",
         "evidence": [
           {
             "source": "body_text",

@@ -1,0 +1,3647 @@
+{
+  "format": "counter-copilot-benchmark/1",
+  "name": "Counter Copilot V4 v0.1 ground-truth benchmark",
+  "contract_version": "0.1",
+  "revision": 4,
+  "status": "approved",
+  "approval": {
+    "approved_by": "project owner",
+    "date": "2026-11-28",
+    "decision": "D-016",
+    "approved_document": "approved-matrix-revision-4.txt",
+    "approved_document_sha256": "b4bc20ec2f9538cfb3f6ac750a51e8ee62a26c3ef1714fb22af782c2173be1d5"
+  },
+  "supersedes": {
+    "file": "gemini_labels.json",
+    "sha256": "8b94705924d7239355b7c64bb35ac7ba3fd61e21d731604cd75359e38189730b",
+    "kept_as": "historical evidence"
+  },
+  "model_evaluation": {
+    "performed": false,
+    "scorer_implemented": false
+  },
+  "scoring_policy": {
+    "evidence_compared_on": [
+      "source",
+      "quote",
+      "occurrence",
+      "role"
+    ],
+    "evidence_role_match": "exact",
+    "supports_on_ambiguous_field": "The quote supports the ambiguous field interpretation, not a resolved value.",
+    "line_matching": "Predicted material lines are matched one-to-one against the expected material lines.",
+    "line_source_evidence": "Participates in material-line recall.",
+    "material_line_recall_denominator": 32,
+    "not_scored": [
+      "server-computed start and end offsets",
+      "predicted line order",
+      "evidence quote order",
+      "candidate order",
+      "job details",
+      "application warnings"
+    ],
+    "attachment_warnings_not_scored": [
+      "24",
+      "29"
+    ],
+    "accuracy_thresholds": {
+      "status": "open",
+      "decision": "U-22",
+      "until": "a real model baseline is measured"
+    }
+  },
+  "reference_test_policy": "Exact code-point offsets and occurrence location are checked by deterministic reference-parser tests. Application warnings are excluded.",
+  "known_limitations": [
+    "\"80lb\" (case 4), \"#4\" (case 18) and \"cheapest\" (case 30) are in no field.",
+    "The benchmark emails have no attachments.",
+    "The original rubric names a General Inquiry class that the contract does not have."
+  ],
+  "cases": [
+    {
+      "id": "1",
+      "category": "Category A: Straightforward & Standard Requests",
+      "email_text": "Need 50 pieces of 2x4x8 SPF standard grade.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Need 50 pieces of 2x4x8 SPF standard grade.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 43
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "50",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "50",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 5,
+                  "end": 7
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "piece",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "pieces",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 14
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4x8",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4x8",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 18,
+                  "end": 23
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "extracted",
+            "value": "SPF",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "SPF",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 24,
+                  "end": 27
+                }
+              }
+            ]
+          },
+          "grade": {
+            "state": "extracted",
+            "value": "standard",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "standard grade",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 28,
+                  "end": 42
+                }
+              }
+            ]
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "2",
+      "category": "Category A: Straightforward & Standard Requests",
+      "email_text": "Quote me on 100 sheets of 7/16 OSB.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Quote me on 100 sheets of 7/16 OSB.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 35
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "OSB",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "OSB",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 31,
+                  "end": 34
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "100",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "100",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 12,
+                  "end": 15
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "sheet",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "sheets",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 16,
+                  "end": 22
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "7/16",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "7/16",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 26,
+                  "end": 30
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "3",
+      "category": "Category A: Straightforward & Standard Requests",
+      "email_text": "Can I get a price on 20 2x6x12 treated boards?",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Can I get a price on 20 2x6x12 treated boards?",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 46
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "20",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "20",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 21,
+                  "end": 23
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "unrecognized_term",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "boards",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 39,
+                  "end": 45
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x6x12",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x6x12",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 24,
+                  "end": 30
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "extracted",
+            "value": "treated",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "treated",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 31,
+                  "end": 38
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "4",
+      "category": "Category A: Straightforward & Standard Requests",
+      "email_text": "Send over 40 bags of 80lb Quikrete.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Send over 40 bags of 80lb Quikrete.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 35
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "Quikrete",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "Quikrete",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 26,
+                  "end": 34
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "40",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "40",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 10,
+                  "end": 12
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "bag",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "bags",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 13,
+                  "end": 17
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [
+        "80lb"
+      ],
+      "contextual_only": []
+    },
+    {
+      "id": "5",
+      "category": "Category A: Straightforward & Standard Requests",
+      "email_text": "I need 200 linear feet of 1x4 primed pine trim.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "I need 200 linear feet of 1x4 primed pine trim.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 47
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "trim",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "trim",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 42,
+                  "end": 46
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "200",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "200",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 7,
+                  "end": 10
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "linear_foot",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "linear feet",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 11,
+                  "end": 22
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "1x4",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "1x4",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 26,
+                  "end": 29
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "extracted",
+            "value": "pine",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "pine",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 37,
+                  "end": 41
+                }
+              }
+            ]
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "extracted",
+            "value": "primed",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "primed",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 30,
+                  "end": 36
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "6",
+      "category": "Category B: Missing Information & Ambiguity",
+      "email_text": "Send me some 2x4x10s for tomorrow.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Send me some 2x4x10s for tomorrow.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 34
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "number_word",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "some",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 12
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4x10",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4x10s",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 13,
+                  "end": 20
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "7",
+      "category": "Category B: Missing Information & Ambiguity",
+      "email_text": "Need 30 2x6s.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Need 30 2x6s.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 13
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "30",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "30",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 5,
+                  "end": 7
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x6",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x6s",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 12
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "8",
+      "category": "Category B: Missing Information & Ambiguity",
+      "email_text": "Quote for 50 pieces of pine.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Quote for 50 pieces of pine.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 28
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "50",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "50",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 10,
+                  "end": 12
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "piece",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "pieces",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 13,
+                  "end": 19
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "species": {
+            "state": "extracted",
+            "value": "pine",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "pine",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 23,
+                  "end": 27
+                }
+              }
+            ]
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "9",
+      "category": "Category B: Missing Information & Ambiguity",
+      "email_text": "We need a bunk of 1/2 inch plywood.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "We need a bunk of 1/2 inch plywood.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 35
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "plywood",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "plywood",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 27,
+                  "end": 34
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "number_word",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "a",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 9
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "unrecognized_term",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "bunk",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 10,
+                  "end": 14
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "1/2 inch",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "1/2 inch",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 18,
+                  "end": 26
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "10",
+      "category": "Category B: Missing Information & Ambiguity",
+      "email_text": "Give me your best price on 2x8 floor joists.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Give me your best price on 2x8 floor joists.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 44
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "floor joists",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "floor joists",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 31,
+                  "end": 43
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x8",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x8",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 27,
+                  "end": 30
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "11",
+      "category": "Category C: Corrections & Conflicting Data",
+      "email_text": "I need 50 of the 2x4x8s, wait actually make it 60.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "I need 50 of the 2x4x8s, wait actually make it 60.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 50
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "conflicting_statements",
+            "candidates": [
+              "50",
+              "60"
+            ],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "50",
+                "occurrence": 0,
+                "role": "conflicts",
+                "reference": {
+                  "start": 7,
+                  "end": 9
+                }
+              },
+              {
+                "source": "body_text",
+                "quote": "60",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 47,
+                  "end": 49
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4x8",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4x8s",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 17,
+                  "end": 23
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [
+        "possible_correction_language"
+      ],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "12",
+      "category": "Category C: Corrections & Conflicting Data",
+      "email_text": "Can you send twenty (10) 4x4x10 treated posts?",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Can you send twenty (10) 4x4x10 treated posts?",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 46
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "posts",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "posts",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 40,
+                  "end": 45
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "conflicting_statements",
+            "candidates": [
+              "20",
+              "10"
+            ],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "twenty",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 13,
+                  "end": 19
+                }
+              },
+              {
+                "source": "body_text",
+                "quote": "10",
+                "occurrence": 0,
+                "role": "conflicts",
+                "reference": {
+                  "start": 21,
+                  "end": 23
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "4x4x10",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "4x4x10",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 25,
+                  "end": 31
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "extracted",
+            "value": "treated",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "treated",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 32,
+                  "end": 39
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "13",
+      "category": "Category C: Corrections & Conflicting Data",
+      "email_text": "Need 2x6x12s. No, scratch that, I need 16 footers.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Need 2x6x12s. No, scratch that, I need 16 footers.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 50
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "conflicting_statements",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x6x12s",
+                "occurrence": 0,
+                "role": "conflicts",
+                "reference": {
+                  "start": 5,
+                  "end": 12
+                }
+              },
+              {
+                "source": "body_text",
+                "quote": "16 footers",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 39,
+                  "end": 49
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [
+        "possible_correction_language"
+      ],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "14",
+      "category": "Category C: Corrections & Conflicting Data",
+      "email_text": "Order 500 feet of 2x4.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Order 500 feet of 2x4.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 22
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "500",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "500",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 6,
+                  "end": 9
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "unrecognized_term",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "feet",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 10,
+                  "end": 14
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 18,
+                  "end": 21
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "15",
+      "category": "Category C: Corrections & Conflicting Data",
+      "email_text": "Need 100 2x4x92-5/8 precut studs.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Need 100 2x4x92-5/8 precut studs.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 33
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "precut studs",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "precut studs",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 20,
+                  "end": 32
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "100",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "100",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 5,
+                  "end": 8
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4x92-5/8",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4x92-5/8",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 9,
+                  "end": 19
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "16",
+      "category": "Category D: Slang, Shorthand & Typos",
+      "email_text": "Gimme a lift of plywod 3/4 CDX.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Gimme a lift of plywod 3/4 CDX.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 31
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "plywod",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "plywod",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 16,
+                  "end": 22
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "number_word",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "a",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 6,
+                  "end": 7
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "unrecognized_term",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "lift",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 12
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "3/4",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "3/4",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 23,
+                  "end": 26
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "extracted",
+            "value": "CDX",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "CDX",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 27,
+                  "end": 30
+                }
+              }
+            ]
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "17",
+      "category": "Category D: Slang, Shorthand & Typos",
+      "email_text": "Need 40 pt 2x4x8s.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Need 40 pt 2x4x8s.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 18
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "40",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "40",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 5,
+                  "end": 7
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4x8",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4x8s",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 11,
+                  "end": 17
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "extracted",
+            "value": "pt",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "pt",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 10
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "18",
+      "category": "Category D: Slang, Shorthand & Typos",
+      "email_text": "Send 50 sticks of #4 rebar 20ft.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Send 50 sticks of #4 rebar 20ft.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 32
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "rebar",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "rebar",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 21,
+                  "end": 26
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "50",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "50",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 5,
+                  "end": 7
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "unrecognized_term",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "sticks",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 14
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "20ft",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "20ft",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 27,
+                  "end": 31
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "19",
+      "category": "Category D: Slang, Shorthand & Typos",
+      "email_text": "Need 20 sheets of half inch zip.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Need 20 sheets of half inch zip.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 32
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "zip",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "zip",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 28,
+                  "end": 31
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "20",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "20",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 5,
+                  "end": 7
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "sheet",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "sheets",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 14
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "unreadable",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "half inch",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 18,
+                  "end": 27
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "20",
+      "category": "Category D: Slang, Shorthand & Typos",
+      "email_text": "Drop off 50 five-quarter by six sixteen foot cedar decking.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Drop off 50 five-quarter by six sixteen foot cedar decking.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 59
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "decking",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "decking",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 51,
+                  "end": 58
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "50",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "50",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 9,
+                  "end": 11
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "unreadable",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "five-quarter by six sixteen foot",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 12,
+                  "end": 44
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "extracted",
+            "value": "cedar",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "cedar",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 45,
+                  "end": 50
+                }
+              }
+            ]
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "21",
+      "category": "Category E: Multi-Item & Mixed Materials",
+      "email_text": "Need 50 2x4x8 SPF, 20 sheets 7/16 OSB, and 2 boxes of 3-inch sinkers.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "50 2x4x8 SPF",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 5,
+                "end": 17
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "50",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "50",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 5,
+                  "end": 7
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4x8",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4x8",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 13
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "extracted",
+            "value": "SPF",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "SPF",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 14,
+                  "end": 17
+                }
+              }
+            ]
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        },
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "20 sheets 7/16 OSB",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 19,
+                "end": 37
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "OSB",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "OSB",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 34,
+                  "end": 37
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "20",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "20",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 19,
+                  "end": 21
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "sheet",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "sheets",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 22,
+                  "end": 28
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "7/16",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "7/16",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 29,
+                  "end": 33
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        },
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "2 boxes of 3-inch sinkers",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 43,
+                "end": 68
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "sinkers",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "sinkers",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 61,
+                  "end": 68
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "2",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2",
+                "occurrence": 2,
+                "role": "supports",
+                "reference": {
+                  "start": 43,
+                  "end": 44
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "box",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "boxes",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 45,
+                  "end": 50
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "3-inch",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "3-inch",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 54,
+                  "end": 60
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "22",
+      "category": "Category E: Multi-Item & Mixed Materials",
+      "email_text": "100 2x6x10 SYP #1. Also 50 LU24 joist hangers.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "100 2x6x10 SYP #1",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 17
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "100",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "100",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 0,
+                  "end": 3
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x6x10",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x6x10",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 4,
+                  "end": 10
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "extracted",
+            "value": "SYP",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "SYP",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 11,
+                  "end": 14
+                }
+              }
+            ]
+          },
+          "grade": {
+            "state": "extracted",
+            "value": "#1",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "#1",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 15,
+                  "end": 17
+                }
+              }
+            ]
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        },
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "50 LU24 joist hangers",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 24,
+                "end": 45
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "LU24 joist hangers",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "LU24 joist hangers",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 27,
+                  "end": 45
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "50",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "50",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 24,
+                  "end": 26
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "23",
+      "category": "Category E: Multi-Item & Mixed Materials",
+      "email_text": "Send 40 bags portland and 100 1/2x10 anchor bolts.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "40 bags portland",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 5,
+                "end": 21
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "portland",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "portland",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 13,
+                  "end": 21
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "40",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "40",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 5,
+                  "end": 7
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "bag",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "bags",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 8,
+                  "end": 12
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        },
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "100 1/2x10 anchor bolts",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 26,
+                "end": 49
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "anchor bolts",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "anchor bolts",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 37,
+                  "end": 49
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "100",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "100",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 26,
+                  "end": 29
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "1/2x10",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "1/2x10",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 30,
+                  "end": 36
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "24",
+      "category": "Category E: Multi-Item & Mixed Materials",
+      "email_text": "Need framing pkg for attached plan. Send 100 2x4x8s to start.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Send 100 2x4x8s to start.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 36,
+                "end": 61
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "100",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "100",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 41,
+                  "end": 44
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4x8",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4x8s",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 45,
+                  "end": 51
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": false,
+      "source_only": [],
+      "contextual_only": [
+        "framing pkg"
+      ]
+    },
+    {
+      "id": "25",
+      "category": "Category E: Multi-Item & Mixed Materials",
+      "email_text": "40 2x8x16 PT and 10 rolls of tyvek housewrap.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "40 2x8x16 PT",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 12
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "40",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "40",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 0,
+                  "end": 2
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x8x16",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x8x16",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 3,
+                  "end": 9
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "extracted",
+            "value": "PT",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "PT",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 10,
+                  "end": 12
+                }
+              }
+            ]
+          }
+        },
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "10 rolls of tyvek housewrap",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 17,
+                "end": 44
+              }
+            }
+          ],
+          "product": {
+            "state": "extracted",
+            "value": "tyvek housewrap",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "tyvek housewrap",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 29,
+                  "end": 44
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "state": "extracted",
+            "value": "10",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "10",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 17,
+                  "end": 19
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "extracted",
+            "value": "roll",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "rolls",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 20,
+                  "end": 25
+                }
+              }
+            ]
+          },
+          "dimensions": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "26",
+      "category": "Category F: Non-Material, Follow-ups & Edge Cases",
+      "email_text": "When is my invoice for job 123 due?",
+      "classification": "non_request",
+      "lines": [],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "27",
+      "category": "Category F: Non-Material, Follow-ups & Edge Cases",
+      "email_text": "Add 20 more 2x4x10s to yesterday's order.",
+      "classification": "follow_up",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Add 20 more 2x4x10s to yesterday's order.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 41
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "relative_quantity",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "20 more",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 4,
+                  "end": 11
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4x10",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4x10s",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 12,
+                  "end": 19
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [
+        "possible_follow_up"
+      ],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "28",
+      "category": "Category F: Non-Material, Follow-ups & Edge Cases",
+      "email_text": "Do you guys stock Trex Transcend in Island Mist?",
+      "classification": "uncertain",
+      "lines": [],
+      "reference_warnings": [],
+      "application_warnings": [
+        "uncertain_classification"
+      ],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "29",
+      "category": "Category F: Non-Material, Follow-ups & Edge Cases",
+      "email_text": "See attached lumber list for the Smith job.",
+      "classification": "uncertain",
+      "lines": [],
+      "reference_warnings": [],
+      "application_warnings": [
+        "uncertain_classification"
+      ],
+      "attachment_warnings_scored": false,
+      "source_only": [],
+      "contextual_only": []
+    },
+    {
+      "id": "30",
+      "category": "Category F: Non-Material, Follow-ups & Edge Cases",
+      "email_text": "Give me your cheapest 2x4s, need about 100 of them.",
+      "classification": "material_request",
+      "lines": [
+        {
+          "source_evidence": [
+            {
+              "source": "body_text",
+              "quote": "Give me your cheapest 2x4s, need about 100 of them.",
+              "occurrence": 0,
+              "role": "supports",
+              "reference": {
+                "start": 0,
+                "end": 51
+              }
+            }
+          ],
+          "product": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "quantity": {
+            "state": "ambiguous",
+            "value": null,
+            "ambiguity_reason": "approximate",
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "about 100",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 33,
+                  "end": 42
+                }
+              }
+            ]
+          },
+          "unit": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "dimensions": {
+            "state": "extracted",
+            "value": "2x4",
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": [
+              {
+                "source": "body_text",
+                "quote": "2x4s",
+                "occurrence": 0,
+                "role": "supports",
+                "reference": {
+                  "start": 22,
+                  "end": 26
+                }
+              }
+            ]
+          },
+          "species": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "grade": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          },
+          "treatment": {
+            "state": "missing",
+            "value": null,
+            "ambiguity_reason": null,
+            "candidates": [],
+            "evidence": []
+          }
+        }
+      ],
+      "reference_warnings": [],
+      "application_warnings": [],
+      "attachment_warnings_scored": true,
+      "source_only": [],
+      "contextual_only": []
+    }
+  ]
+}

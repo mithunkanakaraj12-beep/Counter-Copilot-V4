@@ -17,11 +17,20 @@
         }
       ],
       "product": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "posts",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": [],
+        "evidence": [
+          {
+            "communication_id": "e8211ef1-d053-53a3-84ea-0c2bdc8efd7e",
+            "source": "body_text",
+            "start": 40,
+            "end": 45,
+            "quote": "posts",
+            "role": "supports"
+          }
+        ],
         "extraction_run_id": "6affcbaf-ee41-54d8-93e8-1413810d0970",
         "grounding": {
           "outcome": "accepted",

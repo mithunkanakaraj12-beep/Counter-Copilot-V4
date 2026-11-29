@@ -53,7 +53,7 @@
         "state": "ambiguous",
         "value": null,
         "candidates": [],
-        "ambiguity_reason": "unsupported_by_source",
+        "ambiguity_reason": "unrecognized_term",
         "evidence": [
           {
             "communication_id": "bb0322da-1e76-5429-8925-18bf6668d4af",
@@ -66,10 +66,8 @@
         ],
         "extraction_run_id": "c2f655ae-076c-5e1d-8c05-cd2b91b750a9",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "not_in_evidence"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "dimensions": {

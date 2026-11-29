@@ -1,3 +1,6 @@
 # Fixture and example emails are byte-exact: their digests are part of the contract.
 *.eml -text
 oas-3.1/*.json -text
+# The approved benchmark text and the superseded labels are pinned by digest.
+benchmark/*.txt -text
+benchmark/gemini_labels.json -text

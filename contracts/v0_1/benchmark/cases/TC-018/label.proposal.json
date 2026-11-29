@@ -40,10 +40,10 @@
         ]
       },
       "unit": {
-        "state": "extracted",
-        "value": "piece",
+        "state": "ambiguous",
+        "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
+        "ambiguity_reason": "unrecognized_term",
         "evidence": [
           {
             "source": "body_text",
@@ -55,13 +55,13 @@
       },
       "dimensions": {
         "state": "extracted",
-        "value": "#4 x 20ft",
+        "value": "20ft",
         "candidates": [],
         "ambiguity_reason": null,
         "evidence": [
           {
             "source": "body_text",
-            "quote": "#4 rebar 20ft",
+            "quote": "20ft",
             "occurrence": 0,
             "role": "supports"
           }

@@ -19,14 +19,14 @@
         "evidence": []
       },
       "quantity": {
-        "state": "extracted",
-        "value": "20",
+        "state": "ambiguous",
+        "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
+        "ambiguity_reason": "relative_quantity",
         "evidence": [
           {
             "source": "body_text",
-            "quote": "20",
+            "quote": "20 more",
             "occurrence": 0,
             "role": "supports"
           }

@@ -17,10 +17,10 @@
         }
       ],
       "product": {
-        "state": "ambiguous",
-        "value": null,
+        "state": "extracted",
+        "value": "portland",
         "candidates": [],
-        "ambiguity_reason": "unsupported_by_source",
+        "ambiguity_reason": null,
         "evidence": [
           {
             "communication_id": "d5ece5fb-613c-5e2a-81aa-e753015a84f5",
@@ -33,10 +33,8 @@
         ],
         "extraction_run_id": "bb64f3ed-532a-54a5-bde7-6d76685b10fd",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "not_in_evidence"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "quantity": {
@@ -61,11 +59,20 @@
         }
       },
       "unit": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "bag",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": [],
+        "evidence": [
+          {
+            "communication_id": "d5ece5fb-613c-5e2a-81aa-e753015a84f5",
+            "source": "body_text",
+            "start": 8,
+            "end": 12,
+            "quote": "bags",
+            "role": "supports"
+          }
+        ],
         "extraction_run_id": "bb64f3ed-532a-54a5-bde7-6d76685b10fd",
         "grounding": {
           "outcome": "accepted",

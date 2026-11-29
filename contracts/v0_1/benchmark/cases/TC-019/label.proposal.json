@@ -54,10 +54,10 @@
         ]
       },
       "dimensions": {
-        "state": "extracted",
-        "value": "1/2 inch",
+        "state": "ambiguous",
+        "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
+        "ambiguity_reason": "unreadable",
         "evidence": [
           {
             "source": "body_text",

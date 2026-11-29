@@ -19,11 +19,20 @@
         "evidence": []
       },
       "quantity": {
-        "state": "extracted",
-        "value": "60",
-        "candidates": [],
-        "ambiguity_reason": null,
+        "state": "ambiguous",
+        "value": null,
+        "candidates": [
+          "50",
+          "60"
+        ],
+        "ambiguity_reason": "conflicting_statements",
         "evidence": [
+          {
+            "source": "body_text",
+            "quote": "50",
+            "occurrence": 0,
+            "role": "conflicts"
+          },
           {
             "source": "body_text",
             "quote": "60",

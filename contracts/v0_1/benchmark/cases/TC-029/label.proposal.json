@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1",
-  "classification": "material_request",
+  "classification": "uncertain",
   "lines": [],
   "job_details": {
     "fulfillment_method": {

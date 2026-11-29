@@ -33,11 +33,18 @@
         ]
       },
       "unit": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "piece",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": []
+        "evidence": [
+          {
+            "source": "body_text",
+            "quote": "pieces",
+            "occurrence": 0,
+            "role": "supports"
+          }
+        ]
       },
       "dimensions": {
         "state": "missing",

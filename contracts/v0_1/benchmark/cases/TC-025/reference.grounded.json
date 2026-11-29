@@ -159,10 +159,10 @@
         }
       ],
       "product": {
-        "state": "ambiguous",
-        "value": null,
+        "state": "extracted",
+        "value": "tyvek housewrap",
         "candidates": [],
-        "ambiguity_reason": "unsupported_by_source",
+        "ambiguity_reason": null,
         "evidence": [
           {
             "communication_id": "5a04d51e-38d6-50d7-8fcc-ebc23d94f5f8",
@@ -175,10 +175,8 @@
         ],
         "extraction_run_id": "c72e3b1c-7853-5e79-a7bb-48cbb18a2856",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "not_in_evidence"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "quantity": {
@@ -191,8 +189,8 @@
             "communication_id": "5a04d51e-38d6-50d7-8fcc-ebc23d94f5f8",
             "source": "body_text",
             "start": 17,
-            "end": 25,
-            "quote": "10 rolls",
+            "end": 19,
+            "quote": "10",
             "role": "supports"
           }
         ],

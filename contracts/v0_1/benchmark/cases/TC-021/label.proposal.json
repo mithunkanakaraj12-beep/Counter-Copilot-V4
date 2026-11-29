@@ -120,11 +120,18 @@
         ]
       },
       "unit": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "sheet",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": []
+        "evidence": [
+          {
+            "source": "body_text",
+            "quote": "sheets",
+            "occurrence": 0,
+            "role": "supports"
+          }
+        ]
       },
       "dimensions": {
         "state": "extracted",
@@ -193,8 +200,8 @@
         "evidence": [
           {
             "source": "body_text",
-            "quote": "2 boxes",
-            "occurrence": 0,
+            "quote": "2",
+            "occurrence": 2,
             "role": "supports"
           }
         ]

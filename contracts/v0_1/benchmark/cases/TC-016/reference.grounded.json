@@ -17,10 +17,10 @@
         }
       ],
       "product": {
-        "state": "ambiguous",
-        "value": null,
+        "state": "extracted",
+        "value": "plywod",
         "candidates": [],
-        "ambiguity_reason": "unsupported_by_source",
+        "ambiguity_reason": null,
         "evidence": [
           {
             "communication_id": "cd9280a5-f7cd-52c5-901f-4d30e8509680",
@@ -33,10 +33,8 @@
         ],
         "extraction_run_id": "5fd25956-e49b-5016-8160-c76be322742b",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "not_in_evidence"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "quantity": {
@@ -49,25 +47,32 @@
             "communication_id": "cd9280a5-f7cd-52c5-901f-4d30e8509680",
             "source": "body_text",
             "start": 6,
-            "end": 12,
-            "quote": "a lift",
+            "end": 7,
+            "quote": "a",
             "role": "supports"
           }
         ],
         "extraction_run_id": "5fd25956-e49b-5016-8160-c76be322742b",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "vague_number"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "unit": {
-        "state": "missing",
+        "state": "ambiguous",
         "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
-        "evidence": [],
+        "ambiguity_reason": "unrecognized_term",
+        "evidence": [
+          {
+            "communication_id": "cd9280a5-f7cd-52c5-901f-4d30e8509680",
+            "source": "body_text",
+            "start": 8,
+            "end": 12,
+            "quote": "lift",
+            "role": "supports"
+          }
+        ],
         "extraction_run_id": "5fd25956-e49b-5016-8160-c76be322742b",
         "grounding": {
           "outcome": "accepted",

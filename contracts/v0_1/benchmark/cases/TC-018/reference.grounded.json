@@ -62,7 +62,7 @@
         "state": "ambiguous",
         "value": null,
         "candidates": [],
-        "ambiguity_reason": "unsupported_by_source",
+        "ambiguity_reason": "unrecognized_term",
         "evidence": [
           {
             "communication_id": "5e030fdc-da53-5545-b171-c158449ddeba",
@@ -75,33 +75,38 @@
         ],
         "extraction_run_id": "7a41675b-80c0-5831-9919-5ca52158c4fd",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "not_in_evidence"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "dimensions": {
-        "state": "ambiguous",
-        "value": null,
+        "state": "extracted",
+        "value": {
+          "text": "20ft",
+          "components": [
+            {
+              "raw": "20ft",
+              "magnitude": "20",
+              "unit": "ft"
+            }
+          ]
+        },
         "candidates": [],
-        "ambiguity_reason": "unsupported_by_source",
+        "ambiguity_reason": null,
         "evidence": [
           {
             "communication_id": "5e030fdc-da53-5545-b171-c158449ddeba",
             "source": "body_text",
-            "start": 18,
+            "start": 27,
             "end": 31,
-            "quote": "#4 rebar 20ft",
+            "quote": "20ft",
             "role": "supports"
           }
         ],
         "extraction_run_id": "7a41675b-80c0-5831-9919-5ca52158c4fd",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "unreadable_dimension"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "species": {

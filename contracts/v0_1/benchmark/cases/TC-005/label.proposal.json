@@ -12,11 +12,18 @@
         }
       ],
       "product": {
-        "state": "missing",
-        "value": null,
+        "state": "extracted",
+        "value": "trim",
         "candidates": [],
         "ambiguity_reason": null,
-        "evidence": []
+        "evidence": [
+          {
+            "source": "body_text",
+            "quote": "trim",
+            "occurrence": 0,
+            "role": "supports"
+          }
+        ]
       },
       "quantity": {
         "state": "extracted",

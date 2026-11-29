@@ -33,11 +33,18 @@
         ]
       },
       "unit": {
-        "state": "missing",
+        "state": "ambiguous",
         "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
-        "evidence": []
+        "ambiguity_reason": "unrecognized_term",
+        "evidence": [
+          {
+            "source": "body_text",
+            "quote": "boards",
+            "occurrence": 0,
+            "role": "supports"
+          }
+        ]
       },
       "dimensions": {
         "state": "extracted",

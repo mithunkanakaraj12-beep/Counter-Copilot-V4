@@ -33,10 +33,10 @@
         ]
       },
       "unit": {
-        "state": "extracted",
-        "value": "linear_foot",
+        "state": "ambiguous",
+        "value": null,
         "candidates": [],
-        "ambiguity_reason": null,
+        "ambiguity_reason": "unrecognized_term",
         "evidence": [
           {
             "source": "body_text",

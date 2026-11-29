@@ -40,6 +40,14 @@
           {
             "communication_id": "b8ce25dc-7ee1-5876-aaff-d68c765e5a88",
             "source": "body_text",
+            "start": 7,
+            "end": 9,
+            "quote": "50",
+            "role": "conflicts"
+          },
+          {
+            "communication_id": "b8ce25dc-7ee1-5876-aaff-d68c765e5a88",
+            "source": "body_text",
             "start": 47,
             "end": 49,
             "quote": "60",
@@ -48,10 +56,8 @@
         ],
         "extraction_run_id": "b52c432c-df96-5374-bdfb-679702be9c14",
         "grounding": {
-          "outcome": "downgraded",
-          "rule_codes": [
-            "correction_language"
-          ]
+          "outcome": "accepted",
+          "rule_codes": []
         }
       },
       "unit": {
