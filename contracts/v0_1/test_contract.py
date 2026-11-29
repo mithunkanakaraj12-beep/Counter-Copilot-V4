@@ -6,6 +6,7 @@ import copy
 import json
 import re
 import uuid
+from typing import get_args
 
 import pytest
 import yaml
@@ -419,6 +420,10 @@ PARITY = [
     ("HandlingRequest", {"action": "reopen", "expected_handling_version": 1}),
     ("HandlingRequest", {"action": "delete", "expected_handling_version": 1, "reason": "x"}),
     ("ReviewWarning", warning(requires_acknowledgement=False)),
+    (
+        "ReviewWarning",
+        warning(code="conflicting_redelivery", heuristic=False, requires_acknowledgement=True),
+    ),
     ("ReviewWarning", warning(heuristic=False)),
     ("ReviewWarning", warning(target={"scope": "request", "line_id": UUID_A, "field": None})),
     (
@@ -735,14 +740,47 @@ OWNER_ACKNOWLEDGED = {
     "multiple_jobs_detected",
     "unprocessed_attachment",
 }
-KEPT_FROM_EARLIER_PROPOSAL = {"possible_duplicate", "conflicting_redelivery"}
+KEPT_FROM_EARLIER_PROPOSAL = {"possible_duplicate"}
+OPERATOR_RESOLVED = {"conflicting_redelivery"}  # D-017
 INFORMATIONAL = {"possible_follow_up_same_sender", "html_derived_text"}
 
 
 def test_acknowledgment_table():
-    every = {c.value for c in m.WarningCode}
-    assert every == OWNER_ACKNOWLEDGED | KEPT_FROM_EARLIER_PROPOSAL | INFORMATIONAL
+    groups = (OWNER_ACKNOWLEDGED, KEPT_FROM_EARLIER_PROPOSAL, OPERATOR_RESOLVED, INFORMATIONAL)
+    assert {c.value for c in m.WarningCode} == set().union(*groups)
+    assert sum(map(len, groups)) == len(m.WarningCode)
     assert {c.value for c in m.INFORMATIONAL_WARNINGS} == INFORMATIONAL
+    assert {c.value for c in m.OPERATOR_RESOLVED_WARNINGS} == OPERATOR_RESOLVED
+    assert {c.value for c in m.NO_ACKNOWLEDGMENT_WARNINGS} == INFORMATIONAL | OPERATOR_RESOLVED
+
+
+@pytest.mark.parametrize("code", sorted(c.value for c in m.WarningCode))
+def test_each_warning_code_has_one_acknowledgment_requirement(code):
+    """Both validators accept the fixed value and reject the other one."""
+    required = code not in OPERATOR_RESOLVED | INFORMATIONAL
+    fixed = {
+        "code": code,
+        "heuristic": code in {c.value for c in m.HEURISTIC_WARNINGS},
+        "target": {"scope": "request", "line_id": None, "field": None},
+        "related_communication_ids": [],
+    }
+    for value in (True, False):
+        data = warning(**fixed, requires_acknowledgement=value)
+        assert model_valid("ReviewWarning", data) is (value is required)
+        assert schema_valid("ReviewWarning", data) is (value is required)
+
+
+def test_a_conflicting_redelivery_is_still_recorded_and_visible():
+    """D-017 removes the acknowledgment only."""
+    assert "has_conflicting_redelivery" in (
+        SPEC["components"]["schemas"]["CommunicationStatus"]["required"]
+    )
+    assert m.WarningCode.CONFLICTING_REDELIVERY.value == "conflicting_redelivery"
+    assert m.AttentionFlag.CONFLICTING_REDELIVERY.value == "conflicting_redelivery"
+    assert m.ErrorCode.CONFLICTING_REDELIVERY.value == "conflicting_redelivery"
+    assert m.AuditAction.INTAKE_CONFLICT_QUARANTINED.value == "intake_conflict_quarantined"
+    outcomes = get_args(m.DeliveryAttempt.model_fields["outcome"].annotation)
+    assert "conflict_quarantined" in outcomes
 
 
 def detail(**status) -> dict:

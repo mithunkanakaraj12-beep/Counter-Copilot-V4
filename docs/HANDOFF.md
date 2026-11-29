@@ -35,19 +35,20 @@ Do not assume chat assistants share memory, files, credentials, or execution env
 ## Contract proposal v0.1, revision for independent review
 - Branch: work/backend-foundation (PR #2, not approved, not to be merged without the owner)
 - Files changed on the branch: docs/ (DATA_CONTRACT, DECISIONS, HANDOFF, ARCHITECTURE, BENCHMARK_COMPATIBILITY), contracts/v0_1/, tests/fixtures/synthetic_yard.json, .github/workflows/contract.yml
-- Decisions: D-014 approved (owner decisions of 2026-11-26) and applied. D-013, the contract itself, is still proposed. D-015 (two separate 500-line limits) approved 2026-11-28 and applied. D-016 (ground-truth benchmark, Revision 4) approved 2026-11-28 and applied.
-- Review: ChatGPT verified commit `924f469` and its CI runs and raised five items; the follow-up changes after it, including the benchmark reconciliation, have not been reviewed.
+- Decisions: D-014 approved (owner decisions of 2026-11-26) and applied. D-013, the contract itself, is still proposed. D-015 (two separate 500-line limits) approved 2026-11-28 and applied. D-016 (ground-truth benchmark, Revision 4) approved 2026-11-28 and applied. D-017 (no employee acknowledgment for `conflicting_redelivery`) approved 2026-11-28 and applied.
+- Review: ChatGPT verified commit `924f469` and its CI runs and raised five items; the follow-up changes after it, including the benchmark reconciliation and D-017, have not been reviewed.
 - Tests: see the latest `contract` workflow run on the branch. All checks concern the contract and reference functions; no application exists.
 - QA matrix (`contracts/v0_1/qa/matrix.json`): 57 tests defined. 31 have reference-function coverage, 17 contract-shape coverage only, 8 need an application, and 1 (LIN-001, line recall) is an open model-quality gate. **None has been run against an application.**
 - Benchmark (`contracts/v0_1/benchmark/ground_truth.json`, D-016): 30 approved cases with 32 expected material lines; all 30 are reproduced by the reference grounding rules (`docs/BENCHMARK_COMPATIBILITY.md`). Application warnings (cases 27-29) are untested. No model was evaluated and no scorer exists. The earlier labels in `gemini_labels.json` are superseded and kept unchanged.
 - M0 is **not** complete. Remaining gates:
-  1. ChatGPT independent review, including the benchmark reconciliation, the 6 QA pass-condition changes marked in the matrix and the interpretations in contract section 16.
-  2. Claude 2 confirms the interfaces against frontend requirements and code.
-  3. Owner makes the two CI jobs required checks with branch protection (N-6) before any merge.
-  4. Owner approves the contract (D-013).
+  1. ChatGPT independent review, including the benchmark reconciliation, D-017, the 6 QA pass-condition changes marked in the matrix and the interpretations in contract section 16.
+  2. Claude 2 confirms the interfaces against frontend requirements and code, including that `conflicting_redelivery` stays visible without an acknowledgment control.
+  3. Owner approves the contract (D-013).
+- Branch protection (N-6): met. The "Protect main" ruleset is active, requires a pull request and the `contract-python` and `contract-typescript` checks, and has no bypass actors (read through the GitHub API on 2026-11-28). It requires no approving review and no up-to-date branch, so it does not enforce gates 1-3.
+- Conflicting redelivery (D-017), not decided: whether an unresolved conflict should affect approval (today it does not), and the operator resolution route (v0.1 has none; U-04).
 - Separate open gate, before any pilot: line recall measured with a real model (LIN-001). This needs a scorer, including an approved rule for pairing predicted and expected lines whose line source quotes differ; thresholds are open (U-22).
 - Open decisions: contract section 17.
-- Next action and owner: ChatGPT reviews the branch; Claude 2 confirms the interfaces; owner sets branch protection.
+- Next action and owner: ChatGPT reviews the branch; Claude 2 confirms the interfaces; owner then decides on D-013.
 
 ## Session close-out template
 - Branch/commit:

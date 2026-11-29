@@ -46,8 +46,9 @@ npm run check
 `package.json`, regenerate it with `npm install --package-lock-only` and commit both files.
 
 CI (`.github/workflows/contract.yml`) runs all of the above and a second validator,
-`openapi-spec-validator`. A workflow does not protect a branch by itself: the repository
-owner must make `contract-python` and `contract-typescript` required checks.
+`openapi-spec-validator`. A workflow does not protect a branch by itself: the `main`
+ruleset makes `contract-python` and `contract-typescript` required checks (checked
+2026-11-28).
 
 ## What passing does not show
 

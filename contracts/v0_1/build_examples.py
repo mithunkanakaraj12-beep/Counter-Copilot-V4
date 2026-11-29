@@ -125,7 +125,7 @@ def warning(code: str, target: dict, message: str, found=(), related=()) -> m.Re
         code=code,
         message=message,
         target=target,
-        requires_acknowledgement=code not in m.INFORMATIONAL_WARNINGS,
+        requires_acknowledgement=code not in m.NO_ACKNOWLEDGMENT_WARNINGS,
         heuristic=code in m.HEURISTIC_WARNINGS,
         evidence=list(found),
         related_communication_ids=list(related),

@@ -294,11 +294,15 @@ class WarningCode(StrEnum):
     HTML_DERIVED_TEXT = "html_derived_text"
 
 
-# Warnings that never need acknowledgement. Every other code does.
 INFORMATIONAL_WARNINGS = (
     WarningCode.POSSIBLE_FOLLOW_UP_SAME_SENDER,
     WarningCode.HTML_DERIVED_TEXT,
 )
+# Not informational: the conflict is unresolved. The employee cannot inspect the quarantined
+# payload, so resolution belongs to an authorized operator or a later workflow (D-017).
+OPERATOR_RESOLVED_WARNINGS = (WarningCode.CONFLICTING_REDELIVERY,)
+# Warnings an employee is not required to acknowledge. Every other code requires it.
+NO_ACKNOWLEDGMENT_WARNINGS = INFORMATIONAL_WARNINGS + OPERATOR_RESOLVED_WARNINGS
 # Text heuristics: useful signals, never guarantees. False positives are recorded.
 HEURISTIC_WARNINGS = (
     WarningCode.POSSIBLE_CORRECTION_LANGUAGE,
@@ -1430,8 +1434,8 @@ def _warning_rules() -> dict:
         }
 
     rules = []
-    for requires, informational in ((False, True), (True, False)):
-        codes = [c.value for c in WarningCode if (c in INFORMATIONAL_WARNINGS) == informational]
+    for requires, exempt in ((False, True), (True, False)):
+        codes = [c.value for c in WarningCode if (c in NO_ACKNOWLEDGMENT_WARNINGS) == exempt]
         rules.append(group(codes, {"requires_acknowledgement": {"const": requires}}))
     for heuristic in (True, False):
         codes = [c.value for c in WarningCode if (c in HEURISTIC_WARNINGS) == heuristic]
@@ -1457,14 +1461,16 @@ class ReviewWarning(ContractModel):
     code: WarningCode
     message: ShortText = Field(description="Plain text. Never embeds email content.")
     target: Target
-    requires_acknowledgement: bool
+    requires_acknowledgement: bool = Field(
+        description="Fixed by the code. False does not mean resolved or safe to hide."
+    )
     heuristic: bool
     evidence: EvidenceList
     related_communication_ids: list[UUID]
 
     @model_validator(mode="after")
     def _code_rules(self) -> ReviewWarning:
-        if self.requires_acknowledgement == (self.code in INFORMATIONAL_WARNINGS):
+        if self.requires_acknowledgement == (self.code in NO_ACKNOWLEDGMENT_WARNINGS):
             raise ValueError("requires_acknowledgement is fixed by the warning code")
         if self.heuristic != (self.code in HEURISTIC_WARNINGS):
             raise ValueError("heuristic is fixed by the warning code")

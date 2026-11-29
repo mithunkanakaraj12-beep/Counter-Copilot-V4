@@ -5347,6 +5347,7 @@ components:
           properties:
             code:
               enum:
+              - conflicting_redelivery
               - possible_follow_up_same_sender
               - html_derived_text
           required:
@@ -5361,7 +5362,6 @@ components:
               enum:
               - unprocessed_attachment
               - possible_duplicate
-              - conflicting_redelivery
               - possible_follow_up
               - newer_related_message
               - uncertain_classification
@@ -5459,6 +5459,7 @@ components:
         target:
           $ref: '#/components/schemas/Target'
         requires_acknowledgement:
+          description: Fixed by the code. False does not mean resolved or safe to hide.
           title: Requires Acknowledgement
           type: boolean
         heuristic:

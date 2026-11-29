@@ -37,3 +37,8 @@ Append consequential decisions. Do not silently change scope or architecture.
   - Exact code-point offsets and occurrence location stay in deterministic reference-parser tests.
   - Job details are unscored; "framing pkg" (case 24) is outside the recall denominator; attachment warnings are not scored for cases 24 and 29; application warnings are expected but untested.
   - Accuracy thresholds (U-22) stay open until a real model baseline is measured.
+- **D-017 No employee acknowledgment for `conflicting_redelivery` (APPROVED by the project owner, 2026-11-28):**
+  - Ordinary employee acknowledgment must not be required for `conflicting_redelivery` when the employee cannot inspect the quarantined payload or meaningfully understand the difference.
+  - Existing safety behaviour stays: quarantine the conflicting payload, preserve the original communication, never silently replace or merge it, and record the conflict.
+  - Resolution stays with an authorized operator, or a future workflow that provides enough information for a meaningful decision.
+  - Application in v0.1: no route shows the quarantined payload, so the warning always has `requires_acknowledgement: false`. This replaces the earlier proposal that it require acknowledgment. `possible_duplicate` is not covered and is unchanged.

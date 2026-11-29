@@ -60,6 +60,12 @@ The intake endpoint takes a multipart request: `metadata` (`InboundEmailEvent`) 
 
 Success is returned only after the original and the job are durable. The adapter keeps the source until it receives `200`, `202` or `409`, retries network errors, `429` and `503`, and holds `401`, `413`, `415` and `422` for an operator.
 
+**Conflicting redelivery** (D-017).
+- The first original is preserved. The quarantined bytes never replace or merge with it, its parsed content or a request made from it.
+- The conflict is recorded: delivery attempt `conflict_quarantined`, audit action `intake_conflict_quarantined`, `has_conflicting_redelivery`, the `conflicting_redelivery` attention flag and warning.
+- Resolution belongs to an authorized operator, or to a later workflow that gives enough information for a meaningful decision. Employees are not required to acknowledge the warning (section 10).
+- v0.1 defines no resolution operation and no route to the quarantined bytes. Who the operator is and how they get access stay open (**U-04**).
+
 **Delivery attempts** (`DeliveryAttempt`) record every authenticated attempt within the limits. Unauthenticated attempts go to a security log (`SecurityLogEntry`) holding no payload or credential.
 
 **Employee mutations** require an `Idempotency-Key`, scoped to `(yard_id, user_id, method, path)` and kept for 24 hours. After authorization, the key is checked before the version. A repeat of a committed call with the same body returns the stored response; a different body returns `409 idempotency_conflict`; a repeat while the first call is still running returns `409 idempotency_in_progress`. Failed calls are not stored. After `503` or a lost response the client retries with the same key.
@@ -233,12 +239,15 @@ Warnings are computed from current facts, carry a typed target and never embed e
 |---|---|
 | `selected_sku_attribute_mismatch`, `selected_sku_attribute_unverified`, `selected_sku_changed` | Yes |
 | `newer_related_message`, `possible_follow_up` | Yes |
-| `possible_duplicate`, `conflicting_redelivery` | Yes |
+| `possible_duplicate` | Yes |
 | `uncertain_classification`, `multiple_jobs_detected` | Yes |
 | `possible_correction_language`, `uncited_quantity_text`, `evidence_in_quoted_text` (heuristics) | Yes |
 | `overlapping_line_evidence`, `model_line_removed` | Yes |
 | `unprocessed_attachment` (one, grouped) | Yes |
+| `conflicting_redelivery` | No; unresolved until an authorized operator or a later workflow resolves it (D-017) |
 | `possible_follow_up_same_sender`, `html_derived_text` | No; informational |
+
+`requires_acknowledgement` is fixed by the code. `conflicting_redelivery` is not informational: the employee cannot inspect the quarantined payload, so an acknowledgment would not be a meaningful decision. The warning is still listed. No acknowledgment or approval resolves or clears the conflict, and in v0.1 it adds no approval blocker.
 
 The three heuristic warnings are marked `heuristic: true`. They are signals, not guarantees. When deciding, an employee may mark them as false positives; this is recorded so the rules can be evaluated.
 
@@ -268,7 +277,7 @@ Anything else is `409 invalid_state` with the current state.
 - Revision 1 keeps the model's grounded proposal; later edits never overwrite it.
 
 ## 12. Internal approval is not sending
-- Approval locks the request, recomputes blockers and warnings against current facts and the current catalog, and fails with `422 approval_blocked` if anything is unmet. A warning that appeared since the employee looked therefore stops a stale approval.
+- Approval locks the request, recomputes blockers and warnings against current facts and the current catalog, and fails with `422 approval_blocked` if anything is unmet. A warning that requires acknowledgment and appeared since the employee looked therefore stops a stale approval. `conflicting_redelivery` requires none, so by itself it does not (D-017).
 - It records the **reviewed** version: `approved_version` equals `expected_version`, and the request advances to `approved_version + 1`.
 - `content_sha256` covers the `content` of the reviewed version, serialized as in section 1 (sorted keys, no insignificant whitespace, unescaped non-ASCII), with every `match.selection.current` removed because that block is computed on read. What was evaluated at approval is recorded separately, in the catalog check below.
 - The approval keeps each acknowledged warning as the approver saw it.
@@ -376,7 +385,8 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 **Interpretations made while implementing. Reviewers should confirm or change them.**
 - 1 MB and 256 KB are read as decimal, matching 25 MB = 25,000,000 bytes.
 - "Selected in the same edit" (N-4) is implemented as a `select_sku` that follows the change in the operation list; one listed before the change is cleared by it.
-- `possible_duplicate` and `conflicting_redelivery` require acknowledgment (from the reviewed plan's table; the owner list does not name them).
+- `possible_duplicate` requires acknowledgment (from the reviewed plan's table; the owner list does not name it).
+- D-017 applies when the employee cannot inspect the quarantined payload. No v0.1 route shows it, so `conflicting_redelivery` never requires acknowledgment in v0.1. A workflow that shows it needs a new decision.
 - `html_derived_text` is informational.
 - "an", "dozens" and "several" are treated like the five approved vague words. Added words for approximation, bounds, dozens, large scales and fractions were not individually approved; they only make a field more cautious.
 - "over" directly after "send", "sending", "sent", "bring" or "ship" is read as "send them over", not as a bound.
@@ -399,6 +409,8 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - A message with no usable sender address is `parse_failed`.
 - Quoted-history detection and HTML conversion are heuristics.
 - The API returns only the latest approval record. Earlier, revoked records and their catalog checks are retained in storage, with no v0.1 read route.
+- An employee can approve a request while its message has an unresolved conflicting redelivery. Nothing from the quarantined bytes is merged into the request.
+- v0.1 cannot clear a conflict. An approved or declined request keeps the item in `needs_review` through its attention flag, but a non-request marked handled leaves that view even with a conflict.
 - English only.
 
 ## 17. Open decisions
@@ -421,7 +433,7 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 | U-24 | Extra approval for corrected fields | Keep history; no extra approval | Authorization setup |
 | N-7 | Model provider | Decide separately | Extraction build |
 
-N-6 (required CI checks and branch protection before PR #2 merges) is decided; the repository setting still has to be made by the owner.
+N-6 (required CI checks and branch protection before PR #2 merges) is decided. The `main` ruleset requires `contract-python` and `contract-typescript` (checked 2026-11-28).
 
 Frontend requests not met in v0.1: per-attachment download (N-9), a yard confirmation of unit conventions (U-07), sign-in and sign-out endpoints (U-01), sender authentication results (SPF, DKIM, DMARC), a per-line reviewed marker (N-11) and a non-email inbox shape.
 
