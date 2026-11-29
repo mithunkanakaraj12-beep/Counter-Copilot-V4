@@ -42,3 +42,9 @@ Append consequential decisions. Do not silently change scope or architecture.
   - Existing safety behaviour stays: quarantine the conflicting payload, preserve the original communication, never silently replace or merge it, and record the conflict.
   - Resolution stays with an authorized operator, or a future workflow that provides enough information for a meaningful decision.
   - Application in v0.1: no route shows the quarantined payload, so the warning always has `requires_acknowledgement: false`. This replaces the earlier proposal that it require acknowledgment. `possible_duplicate` is not covered and is unchanged.
+- **D-018 Effects of an unresolved conflicting redelivery (APPROVED by the project owner, 2026-11-28):** Adds to D-017 without changing it.
+  - A request associated with an unresolved `conflicting_redelivery` must not be internally approved, even when the original communication and its draft are otherwise valid. Approval becomes possible only after an authorized resolution process clears the conflict.
+  - A communication with an unresolved conflict cannot be marked handled. It stays visible in the appropriate review/inbox view while unresolved, and does not leave the default review queue merely because it would otherwise qualify as a completed non-request.
+  - `conflicting_redelivery` must not appear in `acknowledged_warnings` in an approval record, enforced by model and schema validation and tests. `possible_duplicate` acknowledgment is unchanged.
+  - Quarantine and original-message protections are unchanged.
+  - The resolution workflow is future work. v0.1 has no resolution endpoint.

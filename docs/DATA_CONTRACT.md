@@ -64,7 +64,8 @@ Success is returned only after the original and the job are durable. The adapter
 - The first original is preserved. The quarantined bytes never replace or merge with it, its parsed content or a request made from it.
 - The conflict is recorded: delivery attempt `conflict_quarantined`, audit action `intake_conflict_quarantined`, `has_conflicting_redelivery`, the `conflicting_redelivery` attention flag and warning.
 - Resolution belongs to an authorized operator, or to a later workflow that gives enough information for a meaningful decision. Employees are not required to acknowledge the warning (section 10).
-- v0.1 defines no resolution operation and no route to the quarantined bytes. Who the operator is and how they get access stay open (**U-04**).
+- While unresolved, the conflict blocks internal approval (section 12) and mark handled (section 13), and the item stays in the default inbox view (section 14) (D-018).
+- The resolution workflow is future work. v0.1 defines no resolution operation and no route to the quarantined bytes. Who the operator is and how they get access stay open (**U-04**).
 
 **Delivery attempts** (`DeliveryAttempt`) record every authenticated attempt within the limits. Unauthenticated attempts go to a security log (`SecurityLogEntry`) holding no payload or credential.
 
@@ -247,15 +248,17 @@ Warnings are computed from current facts, carry a typed target and never embed e
 | `conflicting_redelivery` | No; unresolved until an authorized operator or a later workflow resolves it (D-017) |
 | `possible_follow_up_same_sender`, `html_derived_text` | No; informational |
 
-`requires_acknowledgement` is fixed by the code. `conflicting_redelivery` is not informational: the employee cannot inspect the quarantined payload, so an acknowledgment would not be a meaningful decision. The warning is still listed. No acknowledgment or approval resolves or clears the conflict, and in v0.1 it adds no approval blocker.
+`requires_acknowledgement` is fixed by the code. `conflicting_redelivery` is not informational: the employee cannot inspect the quarantined payload, so an acknowledgment would not be a meaningful decision. The warning is still listed, and while it is, approval is blocked by `unresolved_conflicting_redelivery`. It never appears in an approval record's `acknowledged_warnings`; the models and schema reject a record that lists it, even if a client sent its ID (D-018).
 
 The three heuristic warnings are marked `heuristic: true`. They are signals, not guarantees. When deciding, an employee may mark them as false positives; this is recorded so the rules can be evaluated.
 
-**Blockers** (active lines only), one per underlying issue: `no_active_lines`, `ambiguous_field` (line or job detail), `quantity_unresolved`, `unit_unresolved`, `sku_not_selected`, `sku_inactive`, `unit_incompatible`, `warning_not_acknowledged`. An ambiguous quantity or unit yields only its `_unresolved` blocker. Other `missing` attributes do not block once a SKU is selected, but they raise the unverified-attribute warning where the SKU defines them.
+**Blockers**, one per underlying issue (line blockers cover active lines only): `unresolved_conflicting_redelivery`, `no_active_lines`, `ambiguous_field` (line or job detail), `quantity_unresolved`, `unit_unresolved`, `sku_not_selected`, `sku_inactive`, `unit_incompatible`, `warning_not_acknowledged`. An ambiguous quantity or unit yields only its `_unresolved` blocker. Other `missing` attributes do not block once a SKU is selected, but they raise the unverified-attribute warning where the SKU defines them.
 
-`approval_blockers` in a response lists content blockers; acknowledgments are checked when approving.
+`approval_blockers` in a response lists content blockers and an unresolved conflict; acknowledgments are checked when approving.
 
-**Approval requires:** at least one active line; every active line with a resolved quantity and unit and an employee-selected, active SKU with a compatible unit; no ambiguity on any active line or job detail; every required warning acknowledged.
+`unresolved_conflicting_redelivery` targets the request and names no warning. A request lists it exactly once when it carries one or more `conflicting_redelivery` warnings, and not otherwise, in every review state. No acknowledgment or edit removes it.
+
+**Approval requires:** at least one active line; every active line with a resolved quantity and unit and an employee-selected, active SKU with a compatible unit; no ambiguity on any active line or job detail; every required warning acknowledged; no unresolved conflicting redelivery on the originating message.
 
 ## 11. Review states, edits and history
 | From | Action | To | Permission |
@@ -277,7 +280,8 @@ Anything else is `409 invalid_state` with the current state.
 - Revision 1 keeps the model's grounded proposal; later edits never overwrite it.
 
 ## 12. Internal approval is not sending
-- Approval locks the request, recomputes blockers and warnings against current facts and the current catalog, and fails with `422 approval_blocked` if anything is unmet. A warning that requires acknowledgment and appeared since the employee looked therefore stops a stale approval. `conflicting_redelivery` requires none, so by itself it does not (D-017).
+- Approval locks the request, recomputes blockers and warnings against current facts and the current catalog, and fails with `422 approval_blocked` if anything is unmet. A warning that requires acknowledgment and appeared since the employee looked therefore stops a stale approval.
+- **An unresolved conflicting redelivery blocks approval** (D-018), even when everything else is satisfied. The call fails with `422 approval_blocked` and the `unresolved_conflicting_redelivery` blocker. The conflict state is read in the approval transaction, so a conflict recorded before the approval commits stops it. Only an authorized resolution that clears the conflict permits approval; that workflow is future work.
 - It records the **reviewed** version: `approved_version` equals `expected_version`, and the request advances to `approved_version + 1`.
 - `content_sha256` covers the `content` of the reviewed version, serialized as in section 1 (sorted keys, no insignificant whitespace, unescaped non-ASCII), with every `match.selection.current` removed because that block is computed on read. What was evaluated at approval is recorded separately, in the catalog check below.
 - The approval keeps each acknowledged warning as the approver saw it.
@@ -286,7 +290,7 @@ Anything else is `409 invalid_state` with the current state.
   - `catalog_check_sha256` is the SHA-256 of the stored `catalog_check`, serialized as in section 1.
   - Neither is ever recomputed or edited. Later catalog changes show in the live evaluation; revocation changes only the revocation fields.
   - The models reject an approval whose check omits a line, names another SKU or unit, states values other than the line's and the checked SKU's, or contains a difference without its acknowledgment. They check that the recorded values are consistent, not that comparison outcomes are correct or that the values match the real catalog; those depend on the backend.
-- Reopening revokes the approval and keeps the record. A warning that arises after approval is shown but does not revoke it.
+- Reopening revokes the approval and keeps the record. A warning that arises after approval is shown but does not revoke it. This includes a conflicting redelivery: the earlier approval stays, the request shows the warning and blocker, and after a reopen it cannot be approved again while the conflict is unresolved.
 - Approval creates no message, quote, export, order or reservation. v0.1 has no send endpoint, send permission or outbound adapter.
 - A future send needs its own endpoint, permission, explicit confirmation, idempotency key and audit record, and must reference an active approval.
 
@@ -297,6 +301,8 @@ Anything else is `409 invalid_state` with the current state.
 - Reasons: `not_a_request`, `handled_outside_system`, `duplicate`, `spam`, `other` (note required).
 - Needs `communication:handle`, CSRF, an idempotency key and `expected_handling_version`. History is append-only and audited.
 - It can be reopened, with a reason. It deletes nothing and clears no linked warning.
+- **A communication with an unresolved conflicting redelivery cannot be marked handled** (D-018): `mark_handled_allowed` is false and the call returns `409 invalid_state`. The conflict state is read in the same transaction.
+- Handling recorded before the conflict arrived is kept, not reopened automatically. The item returns to the default inbox view and can be reopened as usual.
 - A manual draft requires reopening first.
 
 ## 14. Authentication, authorization and API
@@ -335,7 +341,7 @@ Exact parameters, bodies and status codes are in `openapi.yaml`. `Y` is `/api/v1
 | `GET Y/requests/{request_id}/revisions/{version}` | One version |
 | `GET Y/skus` | Catalog search |
 
-**Inbox.** Newest first by `ingested_at`, then `communication_id`. Cursors are bound to the yard and filters. The default view, `needs_review`, shows items whose handling is open and that are not an approved or declined request without attention flags. `q` searches **sender and subject only**; body search is deferred. Request summaries and the `review_state` and `has_draft` filters need `request:read`.
+**Inbox.** Newest first by `ingested_at`, then `communication_id`. Cursors are bound to the yard and filters. The default view, `needs_review`, shows every item with an unresolved conflicting redelivery, whatever its handling or review state; any other item appears when its handling is open and it is not an approved or declined request without attention flags (`reference/inbox.needs_review`). `InboxCounts.needs_review` counts the same items, so a handled item with a conflict is counted there and in `handled`. Filters chosen by the user still narrow the view. `q` searches **sender and subject only**; body search is deferred. Request summaries and the `review_state` and `has_draft` filters need `request:read`.
 
 **Errors** use `ErrorResponse`. Locations are JSON Pointers.
 
@@ -387,6 +393,8 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - "Selected in the same edit" (N-4) is implemented as a `select_sku` that follows the change in the operation list; one listed before the change is cleared by it.
 - `possible_duplicate` requires acknowledgment (from the reviewed plan's table; the owner list does not name it).
 - D-017 applies when the employee cannot inspect the quarantined payload. No v0.1 route shows it, so `conflicting_redelivery` never requires acknowledgment in v0.1. A workflow that shows it needs a new decision.
+- D-018 is applied to the request's originating message. The blocker is listed in every review state, and a refused mark-handled call reuses `409 invalid_state`.
+- `has_conflicting_redelivery` and the attention flag are read as "unresolved".
 - `html_derived_text` is informational.
 - "an", "dozens" and "several" are treated like the five approved vague words. Added words for approximation, bounds, dozens, large scales and fractions were not individually approved; they only make a field more cautious.
 - "over" directly after "send", "sending", "sent", "bring" or "ship" is read as "send them over", not as a bound.
@@ -409,8 +417,10 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - A message with no usable sender address is `parse_failed`.
 - Quoted-history detection and HTML conversion are heuristics.
 - The API returns only the latest approval record. Earlier, revoked records and their catalog checks are retained in storage, with no v0.1 read route.
-- An employee can approve a request while its message has an unresolved conflicting redelivery. Nothing from the quarantined bytes is merged into the request.
-- v0.1 cannot clear a conflict. An approved or declined request keeps the item in `needs_review` through its attention flag, but a non-request marked handled leaves that view even with a conflict.
+- v0.1 cannot resolve or clear a conflict. Until a resolution workflow exists, an affected request can never be approved and an affected item stays in the default view. Editing and declining remain possible.
+- An approval given, or handling recorded, before a conflict arrived stays in place. Whether it should instead be revoked or reopened is not decided.
+- A conflict on a linked message does not block a request that originates from another message. Not decided.
+- The models check that a request's conflict warning and blocker agree. They cannot check that the request reflects its communication's flag, refuse a call or select view items; the backend must.
 - English only.
 
 ## 17. Open decisions

@@ -418,6 +418,31 @@ def build() -> dict[str, object]:
         },
         "handling_history": [],
     }
+    # D-018: a draft that is otherwise ready to approve, blocked by a conflicting redelivery.
+    conflict = warning(
+        "conflicting_redelivery",
+        {"scope": "request", "line_id": None, "field": None},
+        "A later delivery of this message had different content. It is quarantined.",
+    )
+    conflicted = json.loads(json.dumps(approved))
+    conflicted.update(
+        version=2,
+        review_state="draft_ready",
+        updated_at=EDITED,
+        warnings=[*conflicted["warnings"], dump(conflict)],
+        approval_blockers=[
+            blocker(
+                "unresolved_conflicting_redelivery",
+                {"scope": "request", "line_id": None, "field": None},
+                "Approval waits for the conflicting redelivery to be resolved.",
+            )
+        ],
+        approval=None,
+        last_decision=None,
+    )
+    conflicted_communication = json.loads(json.dumps(communication))
+    conflicted_communication["status"]["has_conflicting_redelivery"] = True
+
     handling = {
         "action": "mark_handled",
         "expected_handling_version": 0,
@@ -435,6 +460,8 @@ def build() -> dict[str, object]:
         "decision.approve.json": approve,
         "request-detail.approved.json": approved,
         "handling.mark.json": handling,
+        "communication-detail.conflict.json": conflicted_communication,
+        "request-detail.conflict.json": conflicted,
     }
 
 
@@ -448,6 +475,8 @@ MODELS = {
     "decision.approve.json": m.DecisionRequest,
     "request-detail.approved.json": m.RequestDetail,
     "handling.mark.json": m.HandlingRequest,
+    "communication-detail.conflict.json": m.CommunicationDetail,
+    "request-detail.conflict.json": m.RequestDetail,
 }
 
 

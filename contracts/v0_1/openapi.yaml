@@ -234,8 +234,8 @@ paths:
           - needs_review
           - all
           default: needs_review
-        description: 'needs_review: handling is open, and the item is not an approved or declined request
-          without attention flags.'
+        description: 'needs_review: every item with an unresolved conflicting redelivery; otherwise handling
+          is open, and the item is not an approved or declined request without attention flags.'
       - name: q
         in: query
         required: false
@@ -635,9 +635,9 @@ paths:
     post:
       operationId: changeHandling
       summary: Mark a non-request handled, or reopen it
-      description: mark_handled only for a completed non_request with no material request; otherwise 409
-        invalid_state. Failed, unfinished and follow-up items are never eligible, with or without a note.
-        Deletes nothing and clears no warning.
+      description: mark_handled only for a completed non_request with no material request and no unresolved
+        conflicting redelivery; otherwise 409 invalid_state. Failed, unfinished and follow-up items are
+        never eligible, with or without a note. Deletes nothing and clears no warning.
       security:
       - employeeSession: []
       x-required-permission: communication:handle
@@ -1107,8 +1107,10 @@ paths:
     post:
       operationId: decideRequest
       summary: Approve internally, decline or reopen
-      description: Approval locks the request and recomputes warnings and blockers; anything new gives
-        422 approval_blocked. Nothing is sent, ordered, exported or reserved.
+      description: Approval locks the request and recomputes warnings and blockers; an unmet requirement,
+        including any blocker, gives 422 approval_blocked. An unresolved conflicting redelivery always
+        blocks approval, and v0.1 has no operation that resolves one. Nothing is sent, ordered, exported
+        or reserved.
       security:
       - employeeSession: []
       x-conditional-permissions:
@@ -1552,7 +1554,13 @@ components:
   schemas:
     AcknowledgedWarning:
       additionalProperties: false
-      description: The warning exactly as the approver saw it.
+      allOf:
+      - properties:
+          code:
+            not:
+              enum:
+              - conflicting_redelivery
+      description: The warning exactly as the approver saw it. Never an operator-resolved warning.
       properties:
         warning_id:
           maxLength: 500
@@ -1639,6 +1647,21 @@ components:
       type: string
     ApprovalBlocker:
       additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            code:
+              const: unresolved_conflicting_redelivery
+          required:
+          - code
+        then:
+          properties:
+            target:
+              properties:
+                scope:
+                  const: request
+            warning_id:
+              type: 'null'
       description: One blocker per underlying issue.
       properties:
         blocker_id:
@@ -1974,6 +1997,7 @@ components:
       - sku_inactive
       - unit_incompatible
       - warning_not_acknowledged
+      - unresolved_conflicting_redelivery
       title: BlockerCode
       type: string
     CatalogCandidate:
@@ -2371,6 +2395,19 @@ components:
       type: object
     CommunicationStatus:
       additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            has_conflicting_redelivery:
+              const: true
+          required:
+          - has_conflicting_redelivery
+        then:
+          properties:
+            handling:
+              properties:
+                mark_handled_allowed:
+                  const: false
       description: Mutable processing information, stored apart from the immutable record.
       properties:
         processing_state:
@@ -2419,6 +2456,7 @@ components:
           title: Related Messages
           type: array
         has_conflicting_redelivery:
+          description: True while a conflicting redelivery is unresolved. v0.1 cannot clear it.
           title: Has Conflicting Redelivery
           type: boolean
         origin_request_id:
@@ -3757,7 +3795,8 @@ components:
           title: Version
           type: integer
         mark_handled_allowed:
-          description: True only for an open, completed non_request with no request.
+          description: True only for an open, completed non_request with no request and no unresolved
+            conflicting redelivery.
           title: Mark Handled Allowed
           type: boolean
         reason:
@@ -3964,6 +4003,26 @@ components:
       type: object
     InboxItem:
       additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            attention:
+              contains:
+                const: conflicting_redelivery
+          required:
+          - attention
+        then:
+          properties:
+            handling:
+              properties:
+                mark_handled_allowed:
+                  const: false
+            request:
+              anyOf:
+              - type: 'null'
+              - properties:
+                  blocker_count:
+                    minimum: 1
       properties:
         communication_id:
           format: uuid
@@ -5139,6 +5198,39 @@ components:
       type: object
     RequestDetail:
       additionalProperties: false
+      allOf:
+      - else:
+          properties:
+            approval_blockers:
+              not:
+                contains:
+                  properties:
+                    code:
+                      const: unresolved_conflicting_redelivery
+                  required:
+                  - code
+        if:
+          properties:
+            warnings:
+              contains:
+                properties:
+                  code:
+                    const: conflicting_redelivery
+                required:
+                - code
+          required:
+          - warnings
+        then:
+          properties:
+            approval_blockers:
+              contains:
+                properties:
+                  code:
+                    const: unresolved_conflicting_redelivery
+                required:
+                - code
+              maxContains: 1
+              minContains: 1
       properties:
         schema_version:
           const: '0.1'
@@ -5194,7 +5286,8 @@ components:
           title: Warnings
           type: array
         approval_blockers:
-          description: Content blockers, computed on read. Acknowledgements are checked at approval.
+          description: Content blockers and an unresolved conflicting redelivery, computed on read. Acknowledgements
+            are checked at approval.
           items:
             $ref: '#/components/schemas/ApprovalBlocker'
           title: Approval Blockers

@@ -320,6 +320,7 @@ class BlockerCode(StrEnum):
     SKU_INACTIVE = "sku_inactive"
     UNIT_INCOMPATIBLE = "unit_incompatible"
     WARNING_NOT_ACKNOWLEDGED = "warning_not_acknowledged"
+    UNRESOLVED_CONFLICTING_REDELIVERY = "unresolved_conflicting_redelivery"
 
 
 class ErrorCode(StrEnum):
@@ -620,7 +621,8 @@ class HandlingState(ContractModel):
     status: Literal["open", "handled"]
     version: Count = Field(description="0 until the first handling action.")
     mark_handled_allowed: bool = Field(
-        description="True only for an open, completed non_request with no request."
+        description="True only for an open, completed non_request with no request and no "
+        "unresolved conflicting redelivery."
     )
     reason: HandlingReason | None
     note: NoteText | None
@@ -653,8 +655,20 @@ class HandlingEvent(ContractModel):
     handling_version: Annotated[int, Field(ge=1)]
 
 
+_NOT_MARKABLE = {"properties": {"mark_handled_allowed": {"const": False}}}
+_CONFLICT_STATUS_RULES = {
+    "if": {
+        "properties": {"has_conflicting_redelivery": {"const": True}},
+        "required": ["has_conflicting_redelivery"],
+    },
+    "then": {"properties": {"handling": _NOT_MARKABLE}},
+}
+
+
 class CommunicationStatus(ContractModel):
     """Mutable processing information, stored apart from the immutable record."""
+
+    model_config = ConfigDict(json_schema_extra={"allOf": [_CONFLICT_STATUS_RULES]})
 
     processing_state: ProcessingState
     classification: Classification | None
@@ -667,7 +681,9 @@ class CommunicationStatus(ContractModel):
     next_retry_at: UtcDatetime | None
     possible_duplicate_of: list[UUID]
     related_messages: list[LinkedMessage]
-    has_conflicting_redelivery: bool
+    has_conflicting_redelivery: bool = Field(
+        description="True while a conflicting redelivery is unresolved. v0.1 cannot clear it."
+    )
     origin_request_id: UUID | None
     handling: HandlingState
 
@@ -702,7 +718,11 @@ class CommunicationStatus(ContractModel):
         )
         if self.handling.status == "handled" and not eligible:
             raise ValueError("only a completed non_request with no request can be handled")
-        if self.handling.mark_handled_allowed != (eligible and self.handling.status == "open"):
+        # A conflict that arrives after an item was handled keeps that history (D-018).
+        allowed = (
+            eligible and self.handling.status == "open" and not self.has_conflicting_redelivery
+        )
+        if self.handling.mark_handled_allowed != allowed:
             raise ValueError("mark_handled_allowed does not match eligibility")
         return self
 
@@ -1483,8 +1503,17 @@ class ReviewWarning(ContractModel):
         return self
 
 
+_CONFLICT_BLOCKER_RULES = _when(
+    "code",
+    "unresolved_conflicting_redelivery",
+    {"target": {"properties": {"scope": {"const": "request"}}}, "warning_id": _NULL},
+)
+
+
 class ApprovalBlocker(ContractModel):
     """One blocker per underlying issue."""
+
+    model_config = ConfigDict(json_schema_extra={"allOf": [_CONFLICT_BLOCKER_RULES]})
 
     blocker_id: ShortText
     code: BlockerCode
@@ -1506,8 +1535,10 @@ class ApprovalBlocker(ContractModel):
         }.get(self.code)
         if expected_field and (t.scope != "line" or t.field != expected_field):
             raise ValueError(f"{self.code} targets the line field {expected_field}")
-        if self.code == "no_active_lines" and t.scope != "request":
-            raise ValueError("no_active_lines targets the request")
+        if self.code in ("no_active_lines", "unresolved_conflicting_redelivery") and (
+            t.scope != "request"
+        ):
+            raise ValueError(f"{self.code} targets the request")
         if self.code == "ambiguous_field" and (
             t.field is None or t.field in ("quantity", "unit", "sku")
         ):
@@ -1533,13 +1564,31 @@ class ExtractionRunInfo(ContractModel):
 
 
 class AcknowledgedWarning(ContractModel):
-    """The warning exactly as the approver saw it."""
+    """The warning exactly as the approver saw it. Never an operator-resolved warning."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "allOf": [
+                {
+                    "properties": {
+                        "code": {"not": {"enum": [c.value for c in OPERATOR_RESOLVED_WARNINGS]}}
+                    }
+                }
+            ]
+        }
+    )
 
     warning_id: ShortText
     code: WarningCode
     message: ShortText
     target: Target
     marked_false_positive: bool
+
+    @model_validator(mode="after")
+    def _never_a_conflict(self) -> AcknowledgedWarning:
+        if self.code in OPERATOR_RESOLVED_WARNINGS:
+            raise ValueError(f"{self.code} cannot be recorded as acknowledged")
+        return self
 
     @model_validator(mode="after")
     def _only_heuristics(self) -> AcknowledgedWarning:
@@ -1701,7 +1750,33 @@ _ONE_ATTACHMENT_WARNING = {
 }
 
 
+_HAS_CONFLICT_WARNING = {
+    "contains": {
+        "properties": {"code": {"const": "conflicting_redelivery"}},
+        "required": ["code"],
+    }
+}
+_CONFLICT_BLOCKER = {
+    "properties": {"code": {"const": "unresolved_conflicting_redelivery"}},
+    "required": ["code"],
+}
+# The blocker is listed exactly when the warning is, once, in every review state.
+_CONFLICT_REQUEST_RULES = {
+    "if": {"properties": {"warnings": _HAS_CONFLICT_WARNING}, "required": ["warnings"]},
+    "then": {
+        "properties": {
+            "approval_blockers": {
+                "contains": _CONFLICT_BLOCKER, "minContains": 1, "maxContains": 1,
+            }
+        }
+    },
+    "else": {"properties": {"approval_blockers": {"not": {"contains": _CONFLICT_BLOCKER}}}},
+}
+
+
 class RequestDetail(ContractModel):
+    model_config = ConfigDict(json_schema_extra={"allOf": [_CONFLICT_REQUEST_RULES]})
+
     schema_version: Literal["0.1"]
     request_id: UUID
     yard_id: UUID
@@ -1719,7 +1794,8 @@ class RequestDetail(ContractModel):
         list[ReviewWarning], Field(json_schema_extra=_ONE_ATTACHMENT_WARNING)
     ]
     approval_blockers: list[ApprovalBlocker] = Field(
-        description="Content blockers, computed on read. Acknowledgements are checked at approval."
+        description="Content blockers and an unresolved conflicting redelivery, computed on "
+        "read. Acknowledgements are checked at approval."
     )
     approval: ApprovalRecord | None
     last_decision: DecisionRecord | None
@@ -1747,11 +1823,28 @@ class RequestDetail(ContractModel):
 
         ids = [b.blocker_id for b in self.approval_blockers]
         causes = [
-            (b.warning_id,) if b.warning_id else (b.target.scope, b.target.line_id, b.target.field)
+            (b.warning_id,)
+            if b.warning_id
+            # Different codes on the request itself are different issues.
+            else (b.code,)
+            if b.target.scope == "request"
+            else (b.target.scope, b.target.line_id, b.target.field)
             for b in self.approval_blockers
         ]
         if len(ids) != len(set(ids)) or len(causes) != len(set(causes)):
             raise ValueError("one blocker per underlying issue")
+
+        conflicts = {
+            w.warning_id for w in self.warnings if w.code == WarningCode.CONFLICTING_REDELIVERY
+        }
+        blocking = [
+            b for b in self.approval_blockers
+            if b.code == BlockerCode.UNRESOLVED_CONFLICTING_REDELIVERY
+        ]
+        if len(blocking) != int(bool(conflicts)):
+            raise ValueError("an unresolved conflicting redelivery is exactly one blocker")
+        if any(b.warning_id in conflicts for b in self.approval_blockers):
+            raise ValueError("a conflicting redelivery is never an unacknowledged warning")
 
         active = self.approval is not None and self.approval.status == "active"
         if active != (self.review_state == ReviewState.INTERNALLY_APPROVED):
@@ -2386,7 +2479,23 @@ class InboxRequestSummary(ContractModel):
     unselected_line_count: Count
 
 
+_HAS_CONFLICT_FLAG = {"contains": {"const": "conflicting_redelivery"}}
+_CONFLICT_INBOX_RULES = {
+    "if": {"properties": {"attention": _HAS_CONFLICT_FLAG}, "required": ["attention"]},
+    "then": {
+        "properties": {
+            "handling": _NOT_MARKABLE,
+            "request": {
+                "anyOf": [_NULL, {"properties": {"blocker_count": {"minimum": 1}}}]
+            },
+        }
+    },
+}
+
+
 class InboxItem(ContractModel):
+    model_config = ConfigDict(json_schema_extra={"allOf": [_CONFLICT_INBOX_RULES]})
+
     communication_id: UUID
     channel: Literal["email"]
     received_at: UtcDatetime
@@ -2406,6 +2515,15 @@ class InboxItem(ContractModel):
     handling: HandlingState
     related_messages: list[LinkedMessage]
     request: InboxRequestSummary | None = Field(description="Null without request:read.")
+
+    @model_validator(mode="after")
+    def _conflict_rules(self) -> InboxItem:
+        if AttentionFlag.CONFLICTING_REDELIVERY in self.attention:
+            if self.handling.mark_handled_allowed:
+                raise ValueError("a conflicted communication cannot be marked handled")
+            if self.request is not None and self.request.blocker_count < 1:
+                raise ValueError("a conflicted request has at least one blocker")
+        return self
 
 
 class InboxPage(ContractModel):

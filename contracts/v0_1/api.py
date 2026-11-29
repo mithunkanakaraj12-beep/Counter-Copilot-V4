@@ -38,8 +38,9 @@ INBOX_QUERY = (
     _query(
         "view",
         {"type": "string", "enum": ["needs_review", "all"], "default": "needs_review"},
-        "needs_review: handling is open, and the item is not an approved or declined "
-        "request without attention flags.",
+        "needs_review: every item with an unresolved conflicting redelivery; otherwise "
+        "handling is open, and the item is not an approved or declined request without "
+        "attention flags.",
     ),
     _query("q", TEXT_SEARCH, "Case-insensitive substring of sender or subject. Not the body."),
     _query("sender", {"type": "string", "maxLength": 320}, "Exact sender address."),
@@ -168,9 +169,10 @@ OPERATIONS = [
         {200: m.CommunicationDetail}, CHANGE, permission=P.COMMUNICATION_HANDLE,
         request=m.HandlingRequest, idempotency_header=True,
         description=(
-            "mark_handled only for a completed non_request with no material request; "
-            "otherwise 409 invalid_state. Failed, unfinished and follow-up items are never "
-            "eligible, with or without a note. Deletes nothing and clears no warning."
+            "mark_handled only for a completed non_request with no material request and no "
+            "unresolved conflicting redelivery; otherwise 409 invalid_state. Failed, "
+            "unfinished and follow-up items are never eligible, with or without a note. "
+            "Deletes nothing and clears no warning."
         ),
     ),
     Operation(
@@ -210,8 +212,10 @@ OPERATIONS = [
             "action reopen": P.REQUEST_REOPEN.value,
         },
         description=(
-            "Approval locks the request and recomputes warnings and blockers; anything new "
-            "gives 422 approval_blocked. Nothing is sent, ordered, exported or reserved."
+            "Approval locks the request and recomputes warnings and blockers; an unmet "
+            "requirement, including any blocker, gives 422 approval_blocked. An unresolved "
+            "conflicting redelivery always blocks approval, and v0.1 has no operation that "
+            "resolves one. Nothing is sent, ordered, exported or reserved."
         ),
     ),
     Operation(
