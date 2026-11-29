@@ -1239,8 +1239,8 @@ class LiveEvaluation(ContractModel):
     catalog_stale: bool = Field(description="The catalog version moved since selection.")
 
 
-class SkuSelection(ContractModel):
-    """Always made by an employee. Nothing is preselected, even a sole candidate."""
+class SkuSelectionSnapshot(ContractModel):
+    """A selection as stored: the catalog values read when it was made. History uses this."""
 
     sku: SkuSnapshot
     attribute_evidence: list[AttributeEvidence]
@@ -1248,6 +1248,11 @@ class SkuSelection(ContractModel):
     catalog_version: ShortText
     selected_by: PersonRef
     selected_at: UtcDatetime
+
+
+class SkuSelection(SkuSelectionSnapshot):
+    """Always made by an employee. Nothing is preselected, even a sole candidate."""
+
     current: LiveEvaluation
 
 
@@ -1385,6 +1390,20 @@ class RequestContent(ContractModel):
             if len(seen) != len(set(seen)):
                 raise ValueError(f"{key} values must be unique")
         return self
+
+
+class RevisionMatchResult(MatchResult):
+    selection: SkuSelectionSnapshot | None
+
+
+class RevisionLine(MaterialLine):
+    match: RevisionMatchResult
+
+
+class RevisionContent(RequestContent):
+    """Content as stored at one version. It has no live catalog evaluation."""
+
+    lines: Annotated[list[RevisionLine], Field(max_length=Limits.MATERIAL_LINES)]
 
 
 # ---------------------------------------------------------------------------
@@ -1573,7 +1592,16 @@ class AcknowledgedWarning(ContractModel):
                     "properties": {
                         "code": {"not": {"enum": [c.value for c in OPERATOR_RESOLVED_WARNINGS]}}
                     }
-                }
+                },
+                {
+                    "if": {
+                        "properties": {"marked_false_positive": {"const": True}},
+                        "required": ["marked_false_positive"],
+                    },
+                    "then": {
+                        "properties": {"code": {"enum": [c.value for c in HEURISTIC_WARNINGS]}}
+                    },
+                },
             ]
         }
     )
@@ -1665,11 +1693,20 @@ class ApprovalRecord(ContractModel):
     catalog_check_sha256: Sha256 = Field(description="Digest of catalog_check.")
     approved_by: PersonRef
     approved_at: UtcDatetime
-    acknowledged_warnings: list[AcknowledgedWarning]
+    acknowledged_warnings: list[AcknowledgedWarning] = Field(
+        description="One entry per warning_id.", json_schema_extra={"uniqueItems": True}
+    )
     status: Literal["active", "revoked"]
     revoked_by: PersonRef | None
     revoked_at: UtcDatetime | None
     revocation_reason: ShortText | None
+
+    @model_validator(mode="after")
+    def _one_entry_per_warning(self) -> ApprovalRecord:
+        ids = [w.warning_id for w in self.acknowledged_warnings]
+        if len(ids) != len(set(ids)):
+            raise ValueError("each warning is acknowledged once")
+        return self
 
     @model_validator(mode="after")
     def _checks_are_intact_and_acknowledged(self) -> ApprovalRecord:
@@ -1700,14 +1737,39 @@ class ApprovalRecord(ContractModel):
         return self
 
 
+def _unique_ids(ids: list[str]) -> list[str]:
+    if len(ids) != len(set(ids)):
+        raise ValueError("warning IDs must be unique")
+    return ids
+
+
+WarningIds = Annotated[
+    list[ShortText],
+    Field(max_length=1000, json_schema_extra={"uniqueItems": True}),
+    AfterValidator(_unique_ids),
+]
+
+
 class DecisionRecord(ContractModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "allOf": [_when("action", "reopen", {"false_positive_warning_ids": _EMPTY})]
+        }
+    )
+
     action: Literal["approve_internal", "decline", "reopen"]
     actor: PersonRef
     occurred_at: UtcDatetime
     resulting_version: Annotated[int, Field(ge=2)]
     reason: ShortText | None
     note: NoteText | None
-    false_positive_warning_ids: list[str]
+    false_positive_warning_ids: WarningIds
+
+    @model_validator(mode="after")
+    def _reopen_marks_nothing(self) -> DecisionRecord:
+        if self.action == "reopen" and self.false_positive_warning_ids:
+            raise ValueError("reopen marks no false positives")
+        return self
 
 
 def _check_describes_content(check: ApprovalCatalogCheck, live: list[MaterialLine]) -> None:
@@ -1872,6 +1934,15 @@ class RequestDetail(ContractModel):
             if any(f.state == "ambiguous" for f in job):
                 raise ValueError("approved requests hold no ambiguity")
             _check_describes_content(self.approval.catalog_check, live)
+            decision = self.last_decision
+            if decision is not None and decision.action == "approve_internal":
+                marked = {
+                    w.warning_id
+                    for w in self.approval.acknowledged_warnings
+                    if w.marked_false_positive
+                }
+                if marked != set(decision.false_positive_warning_ids):
+                    raise ValueError("the approval and its decision name different false positives")
         return self
 
 
@@ -2036,25 +2107,46 @@ class ManualRequestCreate(ContractModel):
     reason: ShortText
 
 
-WarningIds = Annotated[list[ShortText], Field(max_length=1000)]
+_NONE_ACKNOWLEDGED_NONE_FALSE = {
+    "if": {
+        "properties": {"acknowledged_warning_ids": _EMPTY},
+        "required": ["acknowledged_warning_ids"],
+    },
+    "then": {"properties": {"false_positive_warning_ids": _EMPTY}},
+}
 
 
 class ApproveInternal(ContractModel):
+    model_config = ConfigDict(json_schema_extra={"allOf": [_NONE_ACKNOWLEDGED_NONE_FALSE]})
+
     action: Literal["approve_internal"]
     expected_version: Version
-    acknowledged_warning_ids: WarningIds
+    acknowledged_warning_ids: WarningIds = Field(
+        description="IDs of the request's current warnings. conflicting_redelivery is refused."
+    )
     false_positive_warning_ids: WarningIds = Field(
         default_factory=list,
-        description="Heuristic warnings the employee judged wrong. Recorded for evaluation.",
+        description="Heuristic warnings the employee judged wrong. Every ID must also be in "
+        "acknowledged_warning_ids and name a current warning. Recorded for evaluation.",
     )
     note: NoteText | None = None
+
+    @model_validator(mode="after")
+    def _false_positives_are_acknowledged(self) -> ApproveInternal:
+        if not set(self.false_positive_warning_ids) <= set(self.acknowledged_warning_ids):
+            raise ValueError("false_positive_warning_ids must also be acknowledged")
+        return self
 
 
 class Decline(ContractModel):
     action: Literal["decline"]
     expected_version: Version
     reason: ShortText
-    false_positive_warning_ids: WarningIds = Field(default_factory=list)
+    false_positive_warning_ids: WarningIds = Field(
+        default_factory=list,
+        description="Current heuristic warnings the employee judged wrong. A decline "
+        "acknowledges nothing.",
+    )
 
 
 class Reopen(ContractModel):
@@ -2102,18 +2194,156 @@ class HandlingRequest(
 
 
 class ChangeValue(ContractModel):
-    state: str | None
-    text: str | None
-    sku_id: UUID | None
+    state: str | None = Field(description="Field state. Null for a SKU.")
+    text: str | None = Field(
+        description="The value as text, null if there is none. For a SKU, its code as stored "
+        "in that revision."
+    )
+    sku_id: UUID | None = Field(description="Set only for a SKU.")
+
+
+_SKU_VALUE = {
+    "properties": {"state": _NULL, "text": {"type": "string"}, "sku_id": _NOT_NULL}
+}
+_FIELD_VALUE = {
+    "type": "object",
+    "properties": {"state": {"type": "string"}, "sku_id": _NULL},
+}
+_FIELD_CHANGE_RULES = {
+    "allOf": [
+        {
+            "properties": {
+                "target": {
+                    "properties": {
+                        "scope": {"enum": ["line", "job_detail"]},
+                        "field": _NOT_NULL,
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "target": {"properties": {"field": {"const": "sku"}}, "required": ["field"]}
+                },
+                "required": ["target"],
+            },
+            "then": {
+                "properties": {
+                    "before": {"anyOf": [_NULL, _SKU_VALUE]},
+                    "after": {"anyOf": [_NULL, _SKU_VALUE]},
+                },
+                "not": {"properties": {"before": _NULL, "after": _NULL}},
+            },
+            "else": {"properties": {"before": _FIELD_VALUE, "after": _FIELD_VALUE}},
+        },
+    ]
+}
 
 
 class FieldChange(ContractModel):
+    """One field or SKU selection of one line or job detail, before and after a revision.
+    Adding, removing and restoring lines are operations, never changes."""
+
+    model_config = ConfigDict(json_schema_extra=_FIELD_CHANGE_RULES)
+
     target: Target
-    before: ChangeValue | None
-    after: ChangeValue | None
+    before: ChangeValue | None = Field(description="Null only for a SKU that was not selected.")
+    after: ChangeValue | None = Field(description="Null only for a SKU that is not selected.")
+
+    @model_validator(mode="after")
+    def _field_level_only(self) -> FieldChange:
+        if self.target.scope == "request" or self.target.field is None:
+            raise ValueError("a change names one field or SKU selection")
+        values = (self.before, self.after)
+        if self.target.field == "sku":
+            if values == (None, None):
+                raise ValueError("a SKU change selects, replaces or clears a SKU")
+            if any(
+                v is not None and (v.state is not None or v.text is None or v.sku_id is None)
+                for v in values
+            ):
+                raise ValueError("a SKU value is its sku_id and code")
+        elif any(v is None or v.state is None or v.sku_id is not None for v in values):
+            raise ValueError("a field change states the field before and after")
+        return self
+
+
+_STRUCTURAL_OPS = ("add_line", "remove_line", "restore_line")
+_DECISION_TYPES = {
+    "internal_approval": "approve_internal",
+    "decline": "decline",
+    "reopen": "reopen",
+}
+_CREATION_TYPES = ("model_proposal", "manual_creation")
+
+
+def _change_type_in(values, then: dict) -> dict:
+    return {
+        "if": {
+            "properties": {"change_type": {"enum": list(values)}},
+            "required": ["change_type"],
+        },
+        "then": {"properties": then},
+    }
+
+
+_REVISION_RULES = {
+    "allOf": [
+        _change_type_in(
+            _DECISION_TYPES,
+            {"operations": _EMPTY, "changes": _EMPTY, "decision": _NOT_NULL},
+        ),
+        *[
+            _change_type_in([kind], {"decision": {"properties": {"action": {"const": action}}}})
+            for kind, action in _DECISION_TYPES.items()
+        ],
+        _change_type_in([*_CREATION_TYPES, "employee_edit"], {"decision": _NULL}),
+        _change_type_in(_CREATION_TYPES, {"operations": _EMPTY, "changes": _EMPTY}),
+        _change_type_in(["employee_edit"], {"operations": {"minItems": 1}}),
+        {
+            # Only line additions, removals and restorations: no field changed.
+            "if": {
+                "properties": {
+                    "operations": {
+                        "minItems": 1,
+                        "items": {"properties": {"op": {"enum": list(_STRUCTURAL_OPS)}}},
+                    }
+                },
+                "required": ["operations"],
+            },
+            "then": {"properties": {"changes": _EMPTY}},
+        },
+    ]
+}
+
+
+def _changeable(operations: list) -> set[tuple]:
+    """(line_id, field) pairs the operations of one edit can change. Job details have no line."""
+    out = set()
+    for op in operations:
+        if op.op in _STRUCTURAL_OPS:
+            continue
+        if op.op in ("select_sku", "clear_sku_selection"):
+            out.add((op.line_id, "sku"))
+            continue
+        if op.op in ("clear_field", "choose_candidate"):
+            line_id, name = getattr(op.target, "line_id", None), op.target.field
+        elif op.op in ("set_job_text", "set_fulfillment"):
+            line_id = None
+            name = getattr(op, "field", "fulfillment_method")
+        else:
+            line_id = op.line_id
+            name = getattr(op, "field", op.op.removeprefix("set_"))
+        out.add((line_id, name))
+        if line_id is not None and name in MATCH_ATTRIBUTES:
+            out.add((line_id, "sku"))  # the change clears the selection
+    return out
 
 
 class RevisionSummary(ContractModel):
+    model_config = ConfigDict(json_schema_extra=_REVISION_RULES)
+
     version: Annotated[int, Field(ge=1)]
     change_type: Literal[
         "model_proposal",
@@ -2127,14 +2357,59 @@ class RevisionSummary(ContractModel):
     actor: Actor
     created_at: UtcDatetime
     note: str | None
-    operations: list[EditOperation]
-    changes: list[FieldChange]
+    operations: list[EditOperation] = Field(
+        description="The edit call's operations in order. Line additions, removals and "
+        "restorations are recorded only here."
+    )
+    changes: list[FieldChange] = Field(
+        description="Net field and SKU changes from the previous version, one per target."
+    )
     decision: DecisionRecord | None
+
+    @model_validator(mode="after")
+    def _history_rules(self) -> RevisionSummary:
+        action = _DECISION_TYPES.get(self.change_type)
+        if action:
+            if self.operations or self.changes:
+                raise ValueError("a decision revision has no operations or changes")
+            if self.decision is None or self.decision.action != action:
+                raise ValueError("a decision revision records its decision")
+            if self.decision.resulting_version != self.version:
+                raise ValueError("the decision produced this version")
+        elif self.decision is not None:
+            raise ValueError("only decision revisions carry a decision")
+        if self.change_type in _CREATION_TYPES and (self.operations or self.changes):
+            raise ValueError("a new draft has no operations or changes")
+        if self.change_type == "employee_edit" and not self.operations:
+            raise ValueError("an edit records its operations")
+        targets = [(c.target.line_id, c.target.field) for c in self.changes]
+        if len(targets) != len(set(targets)):
+            raise ValueError("one change per target")
+        if not set(targets) <= _changeable(self.operations):
+            raise ValueError("every change comes from a field or SKU operation")
+        return self
 
 
 class RevisionDetail(ContractModel):
     summary: RevisionSummary
-    content: RequestContent
+    content: RevisionContent
+
+    @model_validator(mode="after")
+    def _changes_describe_this_content(self) -> RevisionDetail:
+        lines = {line.line_id: line for line in self.content.lines}
+        for change in self.summary.changes:
+            if change.target.scope != "line":
+                continue
+            line = lines.get(change.target.line_id)
+            if line is None:
+                raise ValueError("a change names a line of this revision")
+            if change.target.field == "sku":
+                selection, after = line.match.selection, change.after
+                stored = (selection.sku.sku_id, selection.sku.code) if selection else None
+                stated = (after.sku_id, after.text) if after else None
+                if stored != stated:
+                    raise ValueError("a SKU change states this revision's stored SKU")
+        return self
 
 
 class AuditAction(StrEnum):
@@ -2532,7 +2807,9 @@ class InboxPage(ContractModel):
 
 
 class InboxCounts(ContractModel):
-    needs_review: Count
+    needs_review: Count = Field(
+        description="Items that view=needs_review returns when no other filter is applied."
+    )
     open_non_requests: Count
     processing: Count
     failed: Count

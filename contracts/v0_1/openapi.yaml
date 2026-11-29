@@ -234,8 +234,10 @@ paths:
           - needs_review
           - all
           default: needs_review
-        description: 'needs_review: every item with an unresolved conflicting redelivery; otherwise handling
-          is open, and the item is not an approved or declined request without attention flags.'
+        description: 'needs_review: every item with an unresolved conflicting redelivery, and every other
+          item whose handling is open and whose request, if it has one, is neither internally approved
+          nor declined. Other attention flags do not keep an item here. Other filters only narrow the
+          view; use view=all to list handled, approved or declined items.'
       - name: q
         in: query
         required: false
@@ -380,6 +382,10 @@ paths:
     get:
       operationId: getInboxCounts
       summary: Queue sizes for one yard
+      description: 'needs_review counts exactly the items that view=needs_review returns with no other
+        filter: every item with an unresolved conflicting redelivery, and every other item whose handling
+        is open and whose request, if it has one, is neither internally approved nor declined. Other attention
+        flags do not keep an item here.'
       security:
       - employeeSession: []
       x-required-permission: communication:read
@@ -1109,8 +1115,11 @@ paths:
       summary: Approve internally, decline or reopen
       description: Approval locks the request and recomputes warnings and blockers; an unmet requirement,
         including any blocker, gives 422 approval_blocked. An unresolved conflicting redelivery always
-        blocks approval, and v0.1 has no operation that resolves one. Nothing is sent, ordered, exported
-        or reserved.
+        blocks approval, and v0.1 has no operation that resolves one. Warning IDs that are not current,
+        a conflicting redelivery among the acknowledged IDs, or a false positive on a non-heuristic warning
+        refuse the whole decision with 422 validation_failed, before blockers are reported. Duplicate
+        IDs and unacknowledged false positives are also 422 validation_failed. Nothing is sent, ordered,
+        exported or reserved.
       security:
       - employeeSession: []
       x-conditional-permissions:
@@ -1242,6 +1251,8 @@ paths:
     get:
       operationId: listRevisions
       summary: Version history, oldest first
+      description: changes holds field and SKU changes. Line additions, removals and restorations appear
+        only in operations. Decision revisions have neither, only decision.
       security:
       - employeeSession: []
       x-required-permission: request:read
@@ -1334,6 +1345,8 @@ paths:
     get:
       operationId: getRevision
       summary: Content as of one version
+      description: Content as stored at that version. SKU values come from that revision, never from the
+        current catalog, so a selection has no live evaluation.
       security:
       - employeeSession: []
       x-required-permission: request:read
@@ -1560,6 +1573,19 @@ components:
             not:
               enum:
               - conflicting_redelivery
+      - if:
+          properties:
+            marked_false_positive:
+              const: true
+          required:
+          - marked_false_positive
+        then:
+          properties:
+            code:
+              enum:
+              - possible_correction_language
+              - uncited_quantity_text
+              - evidence_in_quoted_text
       description: The warning exactly as the approver saw it. Never an operator-resolved warning.
       properties:
         warning_id:
@@ -1755,10 +1781,12 @@ components:
           title: Approved At
           type: string
         acknowledged_warnings:
+          description: One entry per warning_id.
           items:
             $ref: '#/components/schemas/AcknowledgedWarning'
           title: Acknowledged Warnings
           type: array
+          uniqueItems: true
         status:
           enum:
           - active
@@ -1800,6 +1828,17 @@ components:
       type: object
     ApproveInternal:
       additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            acknowledged_warning_ids:
+              maxItems: 0
+          required:
+          - acknowledged_warning_ids
+        then:
+          properties:
+            false_positive_warning_ids:
+              maxItems: 0
       properties:
         action:
           const: approve_internal
@@ -1810,6 +1849,7 @@ components:
           title: Expected Version
           type: integer
         acknowledged_warning_ids:
+          description: IDs of the request's current warnings. conflicting_redelivery is refused.
           items:
             maxLength: 500
             minLength: 1
@@ -1817,8 +1857,10 @@ components:
           maxItems: 1000
           title: Acknowledged Warning Ids
           type: array
+          uniqueItems: true
         false_positive_warning_ids:
-          description: Heuristic warnings the employee judged wrong. Recorded for evaluation.
+          description: Heuristic warnings the employee judged wrong. Every ID must also be in acknowledged_warning_ids
+            and name a current warning. Recorded for evaluation.
           items:
             maxLength: 500
             minLength: 1
@@ -1826,6 +1868,7 @@ components:
           maxItems: 1000
           title: False Positive Warning Ids
           type: array
+          uniqueItems: true
         note:
           anyOf:
           - maxLength: 2000
@@ -2030,17 +2073,21 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+          description: Field state. Null for a SKU.
           title: State
         text:
           anyOf:
           - type: string
           - type: 'null'
+          description: The value as text, null if there is none. For a SKU, its code as stored in that
+            revision.
           title: Text
         sku_id:
           anyOf:
           - format: uuid
             type: string
           - type: 'null'
+          description: Set only for a SKU.
           title: Sku Id
       required:
       - state
@@ -2509,6 +2556,17 @@ components:
       type: object
     DecisionRecord:
       additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            action:
+              const: reopen
+          required:
+          - action
+        then:
+          properties:
+            false_positive_warning_ids:
+              maxItems: 0
       properties:
         action:
           enum:
@@ -2543,9 +2601,13 @@ components:
           title: Note
         false_positive_warning_ids:
           items:
+            maxLength: 500
+            minLength: 1
             type: string
+          maxItems: 1000
           title: False Positive Warning Ids
           type: array
+          uniqueItems: true
       required:
       - action
       - actor
@@ -2586,6 +2648,7 @@ components:
           title: Reason
           type: string
         false_positive_warning_ids:
+          description: Current heuristic warnings the employee judged wrong. A decline acknowledges nothing.
           items:
             maxLength: 500
             minLength: 1
@@ -2593,6 +2656,7 @@ components:
           maxItems: 1000
           title: False Positive Warning Ids
           type: array
+          uniqueItems: true
       required:
       - action
       - expected_version
@@ -3266,6 +3330,76 @@ components:
       type: string
     FieldChange:
       additionalProperties: false
+      allOf:
+      - properties:
+          target:
+            properties:
+              scope:
+                enum:
+                - line
+                - job_detail
+              field:
+                not:
+                  type: 'null'
+      - else:
+          properties:
+            before:
+              properties:
+                state:
+                  type: string
+                sku_id:
+                  type: 'null'
+              type: object
+            after:
+              properties:
+                state:
+                  type: string
+                sku_id:
+                  type: 'null'
+              type: object
+        if:
+          properties:
+            target:
+              properties:
+                field:
+                  const: sku
+              required:
+              - field
+          required:
+          - target
+        then:
+          not:
+            properties:
+              before:
+                type: 'null'
+              after:
+                type: 'null'
+          properties:
+            before:
+              anyOf:
+              - type: 'null'
+              - properties:
+                  state:
+                    type: 'null'
+                  text:
+                    type: string
+                  sku_id:
+                    not:
+                      type: 'null'
+            after:
+              anyOf:
+              - type: 'null'
+              - properties:
+                  state:
+                    type: 'null'
+                  text:
+                    type: string
+                  sku_id:
+                    not:
+                      type: 'null'
+      description: 'One field or SKU selection of one line or job detail, before and after a revision.
+
+        Adding, removing and restoring lines are operations, never changes.'
       properties:
         target:
           $ref: '#/components/schemas/Target'
@@ -3273,10 +3407,12 @@ components:
           anyOf:
           - $ref: '#/components/schemas/ChangeValue'
           - type: 'null'
+          description: Null only for a SKU that was not selected.
         after:
           anyOf:
           - $ref: '#/components/schemas/ChangeValue'
           - type: 'null'
+          description: Null only for a SKU that is not selected.
       required:
       - target
       - before
@@ -3950,6 +4086,7 @@ components:
       additionalProperties: false
       properties:
         needs_review:
+          description: Items that view=needs_review returns when no other filter is applied.
           minimum: 0
           title: Needs Review
           type: integer
@@ -5581,17 +5718,159 @@ components:
       - related_communication_ids
       title: ReviewWarning
       type: object
+    RevisionContent:
+      additionalProperties: false
+      description: Content as stored at one version. It has no live catalog evaluation.
+      properties:
+        lines:
+          items:
+            $ref: '#/components/schemas/RevisionLine'
+          maxItems: 500
+          title: Lines
+          type: array
+        job_details:
+          $ref: '#/components/schemas/JobDetails'
+      required:
+      - lines
+      - job_details
+      title: RevisionContent
+      type: object
     RevisionDetail:
       additionalProperties: false
       properties:
         summary:
           $ref: '#/components/schemas/RevisionSummary'
         content:
-          $ref: '#/components/schemas/RequestContent'
+          $ref: '#/components/schemas/RevisionContent'
       required:
       - summary
       - content
       title: RevisionDetail
+      type: object
+    RevisionLine:
+      additionalProperties: false
+      properties:
+        line_id:
+          format: uuid
+          title: Line Id
+          type: string
+        position:
+          minimum: 1
+          title: Position
+          type: integer
+        origin:
+          enum:
+          - model
+          - employee
+          title: Origin
+          type: string
+        status:
+          enum:
+          - active
+          - removed
+          title: Status
+          type: string
+        removal:
+          anyOf:
+          - $ref: '#/components/schemas/LineRemoval'
+          - type: 'null'
+        raw_wording:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Verbatim source wording. Never edited.
+          title: Raw Wording
+        source_evidence:
+          items:
+            $ref: '#/components/schemas/Evidence'
+          maxItems: 20
+          title: Source Evidence
+          type: array
+        employee_source_spans:
+          description: Spans an employee cited for a line they added. Not AI evidence.
+          items:
+            $ref: '#/components/schemas/Evidence'
+          maxItems: 20
+          title: Employee Source Spans
+          type: array
+        product:
+          $ref: '#/components/schemas/TextField'
+        quantity:
+          $ref: '#/components/schemas/QuantityField'
+        unit:
+          $ref: '#/components/schemas/UnitField'
+        dimensions:
+          $ref: '#/components/schemas/DimensionsField'
+        species:
+          $ref: '#/components/schemas/TextField'
+        grade:
+          $ref: '#/components/schemas/TextField'
+        treatment:
+          $ref: '#/components/schemas/TextField'
+        match:
+          $ref: '#/components/schemas/RevisionMatchResult'
+      required:
+      - line_id
+      - position
+      - origin
+      - status
+      - removal
+      - raw_wording
+      - source_evidence
+      - employee_source_spans
+      - product
+      - quantity
+      - unit
+      - dimensions
+      - species
+      - grade
+      - treatment
+      - match
+      title: RevisionLine
+      type: object
+    RevisionMatchResult:
+      additionalProperties: false
+      properties:
+        status:
+          enum:
+          - not_run
+          - no_candidate
+          - single_candidate
+          - multiple_candidates
+          title: Status
+          type: string
+        catalog_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Catalog Version
+        matcher_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Matcher Version
+        candidates:
+          items:
+            $ref: '#/components/schemas/CatalogCandidate'
+          maxItems: 10
+          title: Candidates
+          type: array
+        selection:
+          anyOf:
+          - $ref: '#/components/schemas/SkuSelectionSnapshot'
+          - type: 'null'
+        last_cleared_selection:
+          anyOf:
+          - $ref: '#/components/schemas/ClearedSelection'
+          - type: 'null'
+      required:
+      - status
+      - catalog_version
+      - matcher_version
+      - candidates
+      - selection
+      - last_cleared_selection
+      title: RevisionMatchResult
       type: object
     RevisionPage:
       additionalProperties: false
@@ -5613,6 +5892,119 @@ components:
       type: object
     RevisionSummary:
       additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            change_type:
+              enum:
+              - internal_approval
+              - decline
+              - reopen
+          required:
+          - change_type
+        then:
+          properties:
+            operations:
+              maxItems: 0
+            changes:
+              maxItems: 0
+            decision:
+              not:
+                type: 'null'
+      - if:
+          properties:
+            change_type:
+              enum:
+              - internal_approval
+          required:
+          - change_type
+        then:
+          properties:
+            decision:
+              properties:
+                action:
+                  const: approve_internal
+      - if:
+          properties:
+            change_type:
+              enum:
+              - decline
+          required:
+          - change_type
+        then:
+          properties:
+            decision:
+              properties:
+                action:
+                  const: decline
+      - if:
+          properties:
+            change_type:
+              enum:
+              - reopen
+          required:
+          - change_type
+        then:
+          properties:
+            decision:
+              properties:
+                action:
+                  const: reopen
+      - if:
+          properties:
+            change_type:
+              enum:
+              - model_proposal
+              - manual_creation
+              - employee_edit
+          required:
+          - change_type
+        then:
+          properties:
+            decision:
+              type: 'null'
+      - if:
+          properties:
+            change_type:
+              enum:
+              - model_proposal
+              - manual_creation
+          required:
+          - change_type
+        then:
+          properties:
+            operations:
+              maxItems: 0
+            changes:
+              maxItems: 0
+      - if:
+          properties:
+            change_type:
+              enum:
+              - employee_edit
+          required:
+          - change_type
+        then:
+          properties:
+            operations:
+              minItems: 1
+      - if:
+          properties:
+            operations:
+              items:
+                properties:
+                  op:
+                    enum:
+                    - add_line
+                    - remove_line
+                    - restore_line
+              minItems: 1
+          required:
+          - operations
+        then:
+          properties:
+            changes:
+              maxItems: 0
       properties:
         version:
           minimum: 1
@@ -5642,6 +6034,8 @@ components:
           - type: 'null'
           title: Note
         operations:
+          description: The edit call's operations in order. Line additions, removals and restorations
+            are recorded only here.
           items:
             discriminator:
               mapping:
@@ -5676,6 +6070,7 @@ components:
           title: Operations
           type: array
         changes:
+          description: Net field and SKU changes from the previous version, one per target.
           items:
             $ref: '#/components/schemas/FieldChange'
           title: Changes
@@ -5932,6 +6327,39 @@ components:
       - selected_at
       - current
       title: SkuSelection
+      type: object
+    SkuSelectionSnapshot:
+      additionalProperties: false
+      description: 'A selection as stored: the catalog values read when it was made. History uses this.'
+      properties:
+        sku:
+          $ref: '#/components/schemas/SkuSnapshot'
+        attribute_evidence:
+          items:
+            $ref: '#/components/schemas/AttributeEvidence'
+          title: Attribute Evidence
+          type: array
+        unit_check:
+          $ref: '#/components/schemas/UnitCheck'
+        catalog_version:
+          maxLength: 500
+          minLength: 1
+          title: Catalog Version
+          type: string
+        selected_by:
+          $ref: '#/components/schemas/PersonRef'
+        selected_at:
+          format: date-time
+          title: Selected At
+          type: string
+      required:
+      - sku
+      - attribute_evidence
+      - unit_check
+      - catalog_version
+      - selected_by
+      - selected_at
+      title: SkuSelectionSnapshot
       type: object
     SkuSnapshot:
       additionalProperties: false

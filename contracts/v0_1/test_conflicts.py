@@ -236,22 +236,6 @@ def test_a_conflict_never_leaves_the_default_view(handling, state, extra):
     assert inbox.needs_review(handling, state, flags)
 
 
-@pytest.mark.parametrize(
-    "handling, state, flags, expected",
-    [
-        ("open", None, [], True),
-        ("open", m.ReviewState.DRAFT_READY, [], True),
-        ("open", m.ReviewState.INTERNALLY_APPROVED, [], False),
-        ("open", m.ReviewState.DECLINED, [], False),
-        ("open", m.ReviewState.INTERNALLY_APPROVED, OTHER_FLAGS[:1], True),
-        ("handled", None, [], False),
-        ("handled", None, OTHER_FLAGS, False),
-    ],
-)
-def test_the_default_view_without_a_conflict_is_unchanged(handling, state, flags, expected):
-    assert inbox.needs_review(handling, state, flags) is expected
-
-
 # --- Rule 3: a conflict is never recorded as acknowledged -------------------------
 
 

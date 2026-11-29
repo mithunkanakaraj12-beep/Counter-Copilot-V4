@@ -248,9 +248,22 @@ Warnings are computed from current facts, carry a typed target and never embed e
 | `conflicting_redelivery` | No; unresolved until an authorized operator or a later workflow resolves it (D-017) |
 | `possible_follow_up_same_sender`, `html_derived_text` | No; informational |
 
-`requires_acknowledgement` is fixed by the code. `conflicting_redelivery` is not informational: the employee cannot inspect the quarantined payload, so an acknowledgment would not be a meaningful decision. The warning is still listed, and while it is, approval is blocked by `unresolved_conflicting_redelivery`. It never appears in an approval record's `acknowledged_warnings`; the models and schema reject a record that lists it, even if a client sent its ID (D-018).
+`requires_acknowledgement` is fixed by the code. `conflicting_redelivery` is not informational: the employee cannot inspect the quarantined payload, so an acknowledgment would not be a meaningful decision. The warning is still listed, and while it is, approval is blocked by `unresolved_conflicting_redelivery`. It never appears in an approval record's `acknowledged_warnings`; the models and schema reject a record that lists it (D-018), and a decision that lists its ID is refused (D-019).
 
 The three heuristic warnings are marked `heuristic: true`. They are signals, not guarantees. When deciding, an employee may mark them as false positives; this is recorded so the rules can be evaluated.
+
+**Warning IDs in a decision** (D-019):
+
+| Rule | Enforced by |
+|---|---|
+| No ID twice in `acknowledged_warning_ids` or in `false_positive_warning_ids` | Model and schema (`uniqueItems`) |
+| On approval, every false positive is also acknowledged | Model. The schema expresses only that an empty acknowledged list allows no false positive; JSON Schema cannot compare two arrays |
+| Every ID names a warning that is current in the decision transaction. An unknown ID and a stale one are alike | `reference/decisions.warning_id_errors`; the backend must run it |
+| A false positive names a heuristic warning | The same function; stored records also by model and schema |
+| `conflicting_redelivery` is not acknowledged | The same function; stored records also by model and schema |
+| `reopen` marks nothing; an approval lists each warning once; its false positives match its decision | Models; the first two partly in the schema |
+
+A decline has no acknowledged list, so its false positives need only be unique, current and heuristic. Any refused ID fails the whole decision with `422 validation_failed`, with a JSON Pointer to each bad ID, and changes nothing. These checks run before blockers are reported. Acknowledging a current informational warning is not refused.
 
 **Blockers**, one per underlying issue (line blockers cover active lines only): `unresolved_conflicting_redelivery`, `no_active_lines`, `ambiguous_field` (line or job detail), `quantity_unresolved`, `unit_unresolved`, `sku_not_selected`, `sku_inactive`, `unit_incompatible`, `warning_not_acknowledged`. An ambiguous quantity or unit yields only its `_unresolved` blocker. Other `missing` attributes do not block once a SKU is selected, but they raise the unverified-attribute warning where the SKU defines them.
 
@@ -279,11 +292,24 @@ Anything else is `409 invalid_state` with the current state.
 - An unknown line or SKU ID, including another yard's, returns the same `422` and reveals nothing.
 - Revision 1 keeps the model's grounded proposal; later edits never overwrite it.
 
+**What a revision records** (D-019, `reference/history.py`):
+
+| Revision | `operations` | `changes` | `decision` |
+|---|---|---|---|
+| `model_proposal`, `manual_creation` | empty | empty | null |
+| `employee_edit` | the call's operations in order | field and SKU changes only | null |
+| `internal_approval`, `decline`, `reopen` | empty | empty | the matching decision, naming this version |
+
+- `changes` holds one net entry per changed line field, job detail or line SKU selection, with the value before and after. A field entry gives state and text. A SKU entry gives `sku_id` and the code, with null meaning no selection. A selection cleared by a matching-attribute change appears as a SKU entry.
+- Adding, removing and restoring lines appear only in `operations`. They produce no field entries. `add_line` carries no line ID: the added line is the one in this version's content that the previous version lacks.
+- `RevisionDetail.content` is the content as stored at that version. Its SKU values, candidates and cleared selections are the stored ones. A selection has no `current` block, and nothing is read from today's catalog.
+- A screen can name a change from its target and the revision's line positions, so there is no `label` field.
+
 ## 12. Internal approval is not sending
 - Approval locks the request, recomputes blockers and warnings against current facts and the current catalog, and fails with `422 approval_blocked` if anything is unmet. A warning that requires acknowledgment and appeared since the employee looked therefore stops a stale approval.
-- **An unresolved conflicting redelivery blocks approval** (D-018), even when everything else is satisfied. The call fails with `422 approval_blocked` and the `unresolved_conflicting_redelivery` blocker. The conflict state is read in the approval transaction, so a conflict recorded before the approval commits stops it. Only an authorized resolution that clears the conflict permits approval; that workflow is future work.
+- **An unresolved conflicting redelivery blocks approval** (D-018), even when everything else is satisfied. The call fails with `422 approval_blocked` and the `unresolved_conflicting_redelivery` blocker, unless a listed warning ID is refused first (section 10). The conflict state is read in the approval transaction, so a conflict recorded before the approval commits stops it. Only an authorized resolution that clears the conflict permits approval; that workflow is future work.
 - It records the **reviewed** version: `approved_version` equals `expected_version`, and the request advances to `approved_version + 1`.
-- `content_sha256` covers the `content` of the reviewed version, serialized as in section 1 (sorted keys, no insignificant whitespace, unescaped non-ASCII), with every `match.selection.current` removed because that block is computed on read. What was evaluated at approval is recorded separately, in the catalog check below.
+- `content_sha256` covers the `content` of the reviewed version, serialized as in section 1 (sorted keys, no insignificant whitespace, unescaped non-ASCII), with every `match.selection.current` removed because that block is computed on read. It therefore equals the digest of that version's revision content. What was evaluated at approval is recorded separately, in the catalog check below.
 - The approval keeps each acknowledged warning as the approver saw it.
 - The approval keeps an **immutable catalog check** (`catalog_check`): the catalog version and comparison-rules version (`matcher_version`) used, and for every active line the SKU values read **at approval**, the attribute evidence, the unit check and whether the SKU had changed since selection. `reference/comparison.approval_line_check` builds each line.
   - The backend reads the catalog once under the approval lock and uses that same read for blockers, warnings and the snapshot.
@@ -341,7 +367,24 @@ Exact parameters, bodies and status codes are in `openapi.yaml`. `Y` is `/api/v1
 | `GET Y/requests/{request_id}/revisions/{version}` | One version |
 | `GET Y/skus` | Catalog search |
 
-**Inbox.** Newest first by `ingested_at`, then `communication_id`. Cursors are bound to the yard and filters. The default view, `needs_review`, shows every item with an unresolved conflicting redelivery, whatever its handling or review state; any other item appears when its handling is open and it is not an approved or declined request without attention flags (`reference/inbox.needs_review`). `InboxCounts.needs_review` counts the same items, so a handled item with a conflict is counted there and in `handled`. Filters chosen by the user still narrow the view. `q` searches **sender and subject only**; body search is deferred. Request summaries and the `review_state` and `has_draft` filters need `request:read`.
+**Inbox.** Newest first by `ingested_at`, then `communication_id`. Cursors are bound to the yard and filters. `q` searches **sender and subject only**; body search is deferred. Request summaries and the `review_state` and `has_draft` filters need `request:read`.
+
+**Default view, `needs_review`** (D-019, `reference/inbox.py`). An item is in it when:
+1. it has an unresolved conflicting redelivery, whatever else is true (D-018); or
+2. its handling is `open` **and** it has no request, or its request is neither `internally_approved` nor `declined`.
+
+| Item | In the view |
+|---|---|
+| Open request (`draft_ready`, including a reopened one) | Yes |
+| Failed, queued or processing, without a decided request | Yes |
+| Follow-up without a decided request; unhandled non-request | Yes |
+| Approved or declined request; handled non-request | No, even with other attention flags |
+| Any of these with an unresolved conflict | Yes |
+
+- Other attention flags stay on the item and its details; `view=all` with `attention=true` lists dispositioned items that carry them.
+- Filters only narrow the chosen view. `review_state=declined` in the default view returns only conflicted items; use `view=all` for all of them.
+- `InboxCounts.needs_review` is the number of items the view returns with no other filter, by the same predicate. A handled item with a conflict is counted there and in `handled`.
+- The server applies the predicate whether or not the caller may read requests.
 
 **Errors** use `ErrorResponse`. Locations are JSON Pointers.
 
@@ -395,6 +438,9 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - D-017 applies when the employee cannot inspect the quarantined payload. No v0.1 route shows it, so `conflicting_redelivery` never requires acknowledgment in v0.1. A workflow that shows it needs a new decision.
 - D-018 is applied to the request's originating message. The blocker is listed in every review state, and a refused mark-handled call reuses `409 invalid_state`.
 - `has_conflicting_redelivery` and the attention flag are read as "unresolved".
+- D-019 B-1: an approved or declined request leaves the view even if its communication failed processing (a decided manual draft). Queued and processing items stay.
+- D-019 B-2: new drafts have no operations or changes; a field operation that leaves state and value unchanged adds no entry; re-selecting the same SKU code adds no entry although the stored snapshot may differ.
+- D-019 B-3: the subset rule applies to approval only; ID errors use `422 validation_failed` and come before blockers; a conflict ID is refused as ineligible; informational IDs are accepted.
 - `html_derived_text` is informational.
 - "an", "dozens" and "several" are treated like the five approved vague words. Added words for approximation, bounds, dozens, large scales and fractions were not individually approved; they only make a field more cautious.
 - "over" directly after "send", "sending", "sent", "bring" or "ship" is read as "send them over", not as a bound.
@@ -420,7 +466,11 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - v0.1 cannot resolve or clear a conflict. Until a resolution workflow exists, an affected request can never be approved and an affected item stays in the default view. Editing and declining remain possible.
 - An approval given, or handling recorded, before a conflict arrived stays in place. Whether it should instead be revoked or reopened is not decided.
 - A conflict on a linked message does not block a request that originates from another message. Not decided.
+- The two points above, on conflict timing and linked messages, are the subject of D-020, which is proposed and not approved.
 - The models check that a request's conflict warning and blocker agree. They cannot check that the request reflects its communication's flag, refuse a call or select view items; the backend must.
+- Only `needs_review` has a defined predicate. The other inbox counts are named but their exact rules are not written.
+- An approved request that later receives a newer or follow-up message leaves the default view (D-019). The newer message is its own inbox item.
+- The ID checks and revision rules that compare stored data are reference functions; nothing runs them yet.
 - English only.
 
 ## 17. Open decisions

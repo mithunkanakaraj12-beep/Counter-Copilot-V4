@@ -180,6 +180,22 @@ export function approvalProof(a: S["ApprovalRecord"]) {
 }
 export type BodyText = Expect<Same<S["CommunicationRecord"]["body_text"], string | null>>;
 
+// History keeps the stored SKU and has no live catalog evaluation (D-019).
+type HistoricalSelection = NonNullable<
+  S["RevisionDetail"]["content"]["lines"][number]["match"]["selection"]
+>;
+export type NoLiveEvaluationInHistory = Expect<
+  Same<Extract<keyof HistoricalSelection, "current">, never>
+>;
+export function historicalSku(s: HistoricalSelection) {
+  const code: string = s.sku.code;
+  return [code, s.sku.sku_id] as const;
+}
+export function liveEvaluationInHistory(s: HistoricalSelection) {
+  // @ts-expect-error history has no live evaluation
+  return s.current;
+}
+
 // Routes.
 type RequestPath = paths["/api/v1/yards/{yard_id}/requests/{request_id}"];
 export type RequestBody = Expect<

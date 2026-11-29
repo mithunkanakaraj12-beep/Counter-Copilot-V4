@@ -33,14 +33,20 @@ PAGING = (
     _query("limit", {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}),
 )
 
+# One predicate for the view and its count (D-019); see reference/inbox.py.
+NEEDS_REVIEW_RULE = (
+    "every item with an unresolved conflicting redelivery, and every other item whose "
+    "handling is open and whose request, if it has one, is neither internally approved nor "
+    "declined. Other attention flags do not keep an item here"
+)
+
 INBOX_QUERY = (
     *PAGING,
     _query(
         "view",
         {"type": "string", "enum": ["needs_review", "all"], "default": "needs_review"},
-        "needs_review: every item with an unresolved conflicting redelivery; otherwise "
-        "handling is open, and the item is not an approved or declined request without "
-        "attention flags.",
+        f"needs_review: {NEEDS_REVIEW_RULE}. Other filters only narrow the view; use "
+        "view=all to list handled, approved or declined items.",
     ),
     _query("q", TEXT_SEARCH, "Case-insensitive substring of sender or subject. Not the body."),
     _query("sender", {"type": "string", "maxLength": 320}, "Exact sender address."),
@@ -143,6 +149,10 @@ OPERATIONS = [
         "get", YARD + "/inbox/counts", "getInboxCounts", "Queue sizes for one yard",
         EMPLOYEE, {200: m.InboxCounts}, READ, permission=P.COMMUNICATION_READ,
         conditional_permissions={"request counts": P.REQUEST_READ.value},
+        description=(
+            "needs_review counts exactly the items that view=needs_review returns with no "
+            f"other filter: {NEEDS_REVIEW_RULE}."
+        ),
     ),
     Operation(
         "get", YARD + "/communications/{communication_id}", "getCommunication",
@@ -215,18 +225,30 @@ OPERATIONS = [
             "Approval locks the request and recomputes warnings and blockers; an unmet "
             "requirement, including any blocker, gives 422 approval_blocked. An unresolved "
             "conflicting redelivery always blocks approval, and v0.1 has no operation that "
-            "resolves one. Nothing is sent, ordered, exported or reserved."
+            "resolves one. Warning IDs that are not current, a conflicting redelivery among "
+            "the acknowledged IDs, or a false positive on a non-heuristic warning refuse the "
+            "whole decision with 422 validation_failed, before blockers are reported. "
+            "Duplicate IDs and unacknowledged false positives are also 422 "
+            "validation_failed. Nothing is sent, ordered, exported or reserved."
         ),
     ),
     Operation(
         "get", YARD + "/requests/{request_id}/revisions", "listRevisions",
         "Version history, oldest first", EMPLOYEE, {200: m.RevisionPage}, READ,
         permission=P.REQUEST_READ, query=PAGING,
+        description=(
+            "changes holds field and SKU changes. Line additions, removals and restorations "
+            "appear only in operations. Decision revisions have neither, only decision."
+        ),
     ),
     Operation(
         "get", YARD + "/requests/{request_id}/revisions/{version}", "getRevision",
         "Content as of one version", EMPLOYEE, {200: m.RevisionDetail}, READ,
         permission=P.REQUEST_READ,
+        description=(
+            "Content as stored at that version. SKU values come from that revision, never "
+            "from the current catalog, so a selection has no live evaluation."
+        ),
     ),
     Operation(
         "get", YARD + "/skus", "searchSkus", "Search this yard's active catalog", EMPLOYEE,

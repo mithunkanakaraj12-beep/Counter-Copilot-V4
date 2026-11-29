@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import models as m  # noqa: E402
-from reference import comparison, email_derivation, grounding  # noqa: E402
+from reference import comparison, email_derivation, grounding, history  # noqa: E402
 
 EXAMPLES = HERE / "examples"
 YARD_FILE = HERE.parents[1] / "tests" / "fixtures" / "synthetic_yard.json"
@@ -144,6 +144,176 @@ def blocker(code: str, target: dict, message: str) -> dict:
         "target": target,
         "warning_id": None,
     }
+
+
+def revision_history(draft: dict, edit: dict, approved: dict) -> list[dict]:
+    """Versions 1 to 9 of the example request, each as a RevisionDetail payload (D-019)."""
+    employee = {"type": "employee", "person": dump(EMPLOYEE)}
+    revisions: list[dict] = []
+    contents: list[m.RequestContent] = []
+
+    def record(change_type, state, content, operations=(), decision=None, note=None):
+        version = len(revisions) + 1
+        stored = history.snapshot(m.RequestContent.model_validate_json(json.dumps(content)))
+        changes = history.field_changes(contents[-1], stored) if operations else []
+        # Versions 2 and 3 are the edit and approval shown by the other examples.
+        later = f"2026-11-25T16:{8 + version * 2:02d}:00Z"
+        at = {1: CREATED, 2: EDITED, 3: APPROVED}.get(version, later)
+        if decision:
+            decision = {
+                "reason": None,
+                "note": None,
+                "false_positive_warning_ids": [],
+                **decision,
+                "actor": dump(EMPLOYEE),
+                "occurred_at": at,
+                "resulting_version": version,
+            }
+        summary = {
+            "version": version,
+            "change_type": change_type,
+            "review_state": state,
+            "actor": {"type": "system", "person": None} if version == 1 else employee,
+            "created_at": at,
+            "note": note,
+            "operations": list(operations),
+            "changes": [dump(c) for c in changes],
+            "decision": decision,
+        }
+        contents.append(stored)
+        revisions.append({"summary": summary, "content": dump(stored)})
+
+    def copy(data):
+        return json.loads(json.dumps(data))
+
+    record("model_proposal", "draft_ready", draft["content"])
+    record(
+        "employee_edit", "draft_ready", approved["content"], edit["operations"],
+        note=edit["note"],
+    )
+    record(
+        "internal_approval", "internally_approved", approved["content"],
+        decision={"action": "approve_internal"},
+    )
+    record(
+        "reopen", "draft_ready", approved["content"],
+        decision={"action": "reopen", "reason": "Contractor asked for another species."},
+    )
+
+    # 5: a matching attribute changes, which clears that line's selection.
+    content = copy(approved["content"])
+    line = content["lines"][0]
+    selection = line["match"]["selection"]
+    at = "2026-11-25T16:18:00Z"
+    line["species"] = {
+        "state": "employee_entered",
+        "value": "SPF",
+        "candidates": [],
+        "ambiguity_reason": None,
+        "evidence": [],  # typed values keep no evidence of their own
+        "entered_by": dump(EMPLOYEE),
+        "entered_at": at,
+        "resolution": {"method": "typed", "candidate_index": None},
+        "proposal": line["species"]["proposal"],
+    }
+    line["match"]["selection"] = None
+    chosen = SKUS[selection["sku"]["code"]]
+    preview = comparison.preview(m.MaterialLine.model_validate(line), chosen)
+    line["match"]["candidates"] = [{"rank": 1, "sku": dump(chosen), **dump(preview)}]
+    line["match"]["last_cleared_selection"] = {
+        "sku": selection["sku"],
+        "attribute_evidence": selection["attribute_evidence"],
+        "reason": "matching_attribute_changed",
+        "changed_fields": ["species"],
+        "cleared_by": dump(EMPLOYEE),
+        "cleared_at": at,
+        "version": 5,
+    }
+    record(
+        "employee_edit", "draft_ready", content,
+        [{"op": "set_text_field", "line_id": line["line_id"], "field": "species", "value": "SPF"}],
+    )
+
+    # 6 to 8: add a line, remove it, restore it.
+    added_id = str(uid("line-3"))
+    values = {"product": "Joist hanger", "quantity": "10", "unit": "box"}
+    added = {
+        "line_id": added_id,
+        "position": 3,
+        "origin": "employee",
+        "status": "active",
+        "removal": None,
+        "raw_wording": None,
+        "source_evidence": [],
+        "employee_source_spans": [],
+        **{
+            name: {
+                "state": "employee_entered",
+                "value": values[name],
+                "candidates": [],
+                "ambiguity_reason": None,
+                "evidence": [],
+                "entered_by": dump(EMPLOYEE),
+                "entered_at": "2026-11-25T16:20:00Z",
+                "resolution": {"method": "typed", "candidate_index": None},
+                "proposal": None,
+            }
+            if name in values
+            else {**MISSING, "proposal": None}
+            for name in m.LINE_FIELDS
+        },
+        "match": {
+            "status": "not_run",
+            "catalog_version": None,
+            "matcher_version": None,
+            "candidates": [],
+            "selection": None,
+            "last_cleared_selection": None,
+        },
+    }
+    new_line = {
+        **{name: values.get(name) for name in ("product", "quantity", "unit")},
+        "dimensions_text": None,
+        "species": None,
+        "grade": None,
+        "treatment": None,
+    }
+    content = copy(content)
+    content["lines"].append(added)
+    record(
+        "employee_edit", "draft_ready", content,
+        [{"op": "add_line", "line": new_line, "source_spans": []}],
+    )
+    content = copy(content)
+    content["lines"][2].update(
+        status="removed",
+        removal={
+            "reason": "Added by mistake.",
+            "removed_by": dump(EMPLOYEE),
+            "removed_at": "2026-11-25T16:22:00Z",
+        },
+    )
+    record(
+        "employee_edit", "draft_ready", content,
+        [{"op": "remove_line", "line_id": added_id, "reason": "Added by mistake."}],
+    )
+    content = copy(content)
+    content["lines"][2].update(status="active", removal=None)
+    record(
+        "employee_edit", "draft_ready", content,
+        [{"op": "restore_line", "line_id": added_id}],
+    )
+
+    heuristic = next(w["warning_id"] for w in draft["warnings"] if w["heuristic"])
+    record(
+        "decline", "declined", content,
+        decision={
+            "action": "decline",
+            "reason": "Contractor cancelled (synthetic).",
+            "false_positive_warning_ids": [heuristic],
+        },
+    )
+    return revisions
 
 
 def build() -> dict[str, object]:
@@ -317,11 +487,8 @@ def build() -> dict[str, object]:
         "false_positive_warning_ids": [],
         "note": None,
     }
-    content_hash = hashlib.sha256(
-        json.dumps(
-            approved["content"], sort_keys=True, separators=(",", ":"), ensure_ascii=False
-        ).encode("utf-8")
-    ).hexdigest()
+    reviewed = history.snapshot(m.RequestContent.model_validate(approved["content"]))
+    content_hash = m.canonical_sha256(reviewed)  # excludes the live evaluation (section 12)
     catalog_check = m.ApprovalCatalogCheck(
         catalog_version=YARD["catalog_version"],
         matcher_version=comparison.MATCHER_VERSION,
@@ -443,6 +610,8 @@ def build() -> dict[str, object]:
     conflicted_communication = json.loads(json.dumps(communication))
     conflicted_communication["status"]["has_conflicting_redelivery"] = True
 
+    revisions = revision_history(draft, edit, approved)
+
     handling = {
         "action": "mark_handled",
         "expected_handling_version": 0,
@@ -462,6 +631,12 @@ def build() -> dict[str, object]:
         "handling.mark.json": handling,
         "communication-detail.conflict.json": conflicted_communication,
         "request-detail.conflict.json": conflicted,
+        "revision-page.json": {
+            "items": [item["summary"] for item in revisions],
+            "next_cursor": None,
+        },
+        "revision-detail.sku-selection.json": revisions[1],
+        "revision-detail.line-removed.json": revisions[6],
     }
 
 
@@ -477,6 +652,9 @@ MODELS = {
     "handling.mark.json": m.HandlingRequest,
     "communication-detail.conflict.json": m.CommunicationDetail,
     "request-detail.conflict.json": m.RequestDetail,
+    "revision-page.json": m.RevisionPage,
+    "revision-detail.sku-selection.json": m.RevisionDetail,
+    "revision-detail.line-removed.json": m.RevisionDetail,
 }
 
 

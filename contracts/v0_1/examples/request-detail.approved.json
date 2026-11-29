@@ -1030,7 +1030,7 @@
     "approval_id": "fe906af6-ba8c-5151-b913-cf24a51bb143",
     "request_id": "7aeaa989-4c2b-52c4-9284-db020677bdcb",
     "approved_version": 2,
-    "content_sha256": "2dd618d1055e19fedde0869c498b0b2ab1baa6050eae3b1a6572959afeef2f85",
+    "content_sha256": "d44b1f8bcded06007ba113529ee53b5f7683fc7a2a3c7d0f862db6201f7ee144",
     "catalog_check": {
       "catalog_version": "synthetic-1",
       "matcher_version": "compare-1",
