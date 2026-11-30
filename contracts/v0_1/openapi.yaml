@@ -4462,6 +4462,12 @@ components:
           anyOf:
           - $ref: '#/components/schemas/ReviewState'
           - type: 'null'
+        has_conflicting_redelivery:
+          description: True while this linked message has an unresolved conflicting redelivery; false
+            otherwise. It reflects that message only and adds no approval blocker to a request originating
+            from another message.
+          title: Has Conflicting Redelivery
+          type: boolean
       required:
       - communication_id
       - relation
@@ -4473,6 +4479,7 @@ components:
       - classification
       - request_id
       - review_state
+      - has_conflicting_redelivery
       title: LinkedMessage
       type: object
     LiveEvaluation:

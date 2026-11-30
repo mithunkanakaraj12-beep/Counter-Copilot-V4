@@ -599,6 +599,12 @@ class LinkedMessage(ContractModel):
     classification: Classification | None
     request_id: UUID | None
     review_state: ReviewState | None
+    has_conflicting_redelivery: bool = Field(
+        strict=True,  # a real boolean for both validators
+        description="True while this linked message has an unresolved conflicting "
+        "redelivery; false otherwise. It reflects that message only and adds no approval "
+        "blocker to a request originating from another message."
+    )
 
 
 class HandlingReason(StrEnum):

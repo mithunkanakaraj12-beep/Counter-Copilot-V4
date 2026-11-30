@@ -64,3 +64,8 @@ Append consequential decisions. Do not silently change scope or architecture.
   - Linked-message conflicts: a conflict on a linked message does not block an unrelated request originating from another message. Keep the conflict visible on the relevant linked-message entry.
   - No conflict-resolution endpoint or workflow is added to v0.1. That remains future work.
   - Contract status when recorded (documentation only): the other points match the existing contract. Visibility on the linked-message entry is **not yet represented**, because `LinkedMessage` has no conflict field.
+- **D-020 linked-message field (APPROVED by the project owner, 2026-11-29):** Authorizes the single schema addition that D-020's linked-message visibility needs, and supersedes the "not yet represented" note under D-020.
+  - `LinkedMessage` gains a required boolean `has_conflicting_redelivery`: true when that linked communication has an unresolved conflicting redelivery, false otherwise.
+  - It reflects the linked communication's own state. It creates no approval blocker on an unrelated request merely because that communication is linked to it.
+  - The frontend must be able to show the conflict on the linked-message entry.
+  - No endpoint, conflict resolution, timestamp or other field is added. D-018 and the other D-020 decisions are unchanged.

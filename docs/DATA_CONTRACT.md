@@ -119,7 +119,10 @@ When a linked newer message arrives:
 - an approval already given is **not** revoked; the request stays approved and flagged;
 - a newer message containing materials creates a separate draft carrying `possible_follow_up`.
 
-**Conflicts on linked messages** (D-020). An unresolved conflicting redelivery of a linked message does not block a request originating from another message. It must stay visible on the relevant linked-message entry. **`LinkedMessage` does not carry it yet** (section 16).
+**Conflicts on linked messages** (D-020). An unresolved conflicting redelivery of a linked message does not block a request originating from another message. It stays visible on that message's entry:
+- `LinkedMessage.has_conflicting_redelivery` is required in requests, communication status and inbox items. It is `true` while that linked communication has an unresolved conflict and `false` otherwise.
+- It reflects the linked communication's own state. By itself it adds no warning or blocker to the item that lists it, and changes neither that item's default view nor its mark-handled eligibility.
+- The frontend shows the conflict on the entry.
 
 **Same sender.** An unlinked message from the same sender within seven days may raise `possible_follow_up_same_sender`. It is informational, lists no related IDs, blocks nothing and needs no acknowledgment.
 
@@ -471,7 +474,7 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - Quoted-history detection and HTML conversion are heuristics.
 - The API returns only the latest approval record. Earlier, revoked records and their catalog checks are retained in storage, with no v0.1 read route.
 - v0.1 cannot resolve or clear a conflict. Until a resolution workflow exists, an affected request can never be approved and an affected item stays in the default view. Editing and declining remain possible.
-- **D-020 is not fully represented.** `LinkedMessage`, used by requests, communication status and inbox items, has no conflict field, so a linked-message entry cannot show a conflict. The conflict shows only on that message's own inbox item, communication detail and any request originating from it. Closing this needs a schema change.
+- The models cannot check that a linked entry's `has_conflicting_redelivery` matches that message's own state. The backend must set it from that communication when it builds each response.
 - The API has no conflict detection time, so it cannot show whether a decision came before or after the conflict was detected.
 - An approval retained under D-020 stays active while the conflict is unresolved. v0.1 has no send or export; D-020 does not say whether a future one may use such an approval.
 - The models check that a request's conflict warning and blocker agree. They cannot check that the request reflects its communication's flag, refuse a call or select view items; the backend must.

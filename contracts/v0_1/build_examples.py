@@ -610,6 +610,41 @@ def build() -> dict[str, object]:
     conflicted_communication = json.loads(json.dumps(communication))
     conflicted_communication["status"]["has_conflicting_redelivery"] = True
 
+    # D-020: the same draft, with the conflict on a linked newer message instead. The
+    # entry shows it; the request originates elsewhere and gets no conflict blocker.
+    reply_id = uid("communication-2")
+    newer = warning(
+        "newer_related_message",
+        {"scope": "request", "line_id": None, "field": None},
+        "A newer message is linked to this request.",
+        related=[reply_id],
+    )
+    linked_conflict = json.loads(json.dumps(approved))
+    linked_conflict.update(
+        version=2,
+        review_state="draft_ready",
+        updated_at=EDITED,
+        related_messages=[
+            {
+                "communication_id": str(reply_id),
+                "relation": "newer",
+                "link_basis": "reply_headers",
+                "received_at": "2026-11-25T15:40:00Z",
+                "sender": dump(parsed)["sender"],
+                "subject": "Re: " + parsed.subject,
+                "processing_state": "completed",
+                "classification": "follow_up",
+                "request_id": None,
+                "review_state": None,
+                "has_conflicting_redelivery": True,
+            }
+        ],
+        warnings=[*linked_conflict["warnings"], dump(newer)],
+        approval_blockers=[],
+        approval=None,
+        last_decision=None,
+    )
+
     revisions = revision_history(draft, edit, approved)
 
     handling = {
@@ -631,6 +666,7 @@ def build() -> dict[str, object]:
         "handling.mark.json": handling,
         "communication-detail.conflict.json": conflicted_communication,
         "request-detail.conflict.json": conflicted,
+        "request-detail.linked-conflict.json": linked_conflict,
         "revision-page.json": {
             "items": [item["summary"] for item in revisions],
             "next_cursor": None,
@@ -652,6 +688,7 @@ MODELS = {
     "handling.mark.json": m.HandlingRequest,
     "communication-detail.conflict.json": m.CommunicationDetail,
     "request-detail.conflict.json": m.RequestDetail,
+    "request-detail.linked-conflict.json": m.RequestDetail,
     "revision-page.json": m.RevisionPage,
     "revision-detail.sku-selection.json": m.RevisionDetail,
     "revision-detail.line-removed.json": m.RevisionDetail,

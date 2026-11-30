@@ -196,6 +196,20 @@ export function liveEvaluationInHistory(s: HistoricalSelection) {
   return s.current;
 }
 
+// A linked-message entry carries its own conflict state wherever it appears (D-020).
+export type LinkedConflictFlag = Expect<
+  Same<S["LinkedMessage"]["has_conflicting_redelivery"], boolean>
+>;
+export function linkedConflicts(
+  request: S["RequestDetail"],
+  status: S["CommunicationStatus"],
+  item: S["InboxItem"],
+) {
+  return [request, status, item].map((owner) =>
+    owner.related_messages.filter((linked) => linked.has_conflicting_redelivery),
+  );
+}
+
 // Routes.
 type RequestPath = paths["/api/v1/yards/{yard_id}/requests/{request_id}"];
 export type RequestBody = Expect<
