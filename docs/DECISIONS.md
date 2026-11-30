@@ -57,3 +57,10 @@ Append consequential decisions. Do not silently change scope or architecture.
   - The false-positive subset rule applies to internal approval only, because a decline has no acknowledged-warning list. A decline's false positives must still be unique, current and heuristic.
   - An internally approved or declined request leaves `needs_review` even if its source communication failed processing. A failed communication without a decided request stays visible.
   - Invalid, stale or ineligible warning IDs return `422 validation_failed` before blocker errors are reported, with no state change.
+- **D-020 Conflicts arriving after earlier decisions (APPROVED by the project owner, 2026-11-29):** Adds to D-018 and D-019 without changing them.
+  - Conflict after approval: preserve the existing approval and its history. Do not automatically revoke the approval or change the request's decision state. Surface the unresolved conflict and keep the item visible in `needs_review`.
+  - Conflict after Mark Handled: preserve the existing handling record and history. Do not automatically reopen or erase the handling decision. Surface the unresolved conflict and keep the item visible in `needs_review`.
+  - While unresolved, the conflict blocks new internal approval and Mark Handled actions, consistent with D-018.
+  - Linked-message conflicts: a conflict on a linked message does not block an unrelated request originating from another message. Keep the conflict visible on the relevant linked-message entry.
+  - No conflict-resolution endpoint or workflow is added to v0.1. That remains future work.
+  - Contract status when recorded (documentation only): the other points match the existing contract. Visibility on the linked-message entry is **not yet represented**, because `LinkedMessage` has no conflict field.

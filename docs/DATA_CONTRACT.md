@@ -65,6 +65,7 @@ Success is returned only after the original and the job are durable. The adapter
 - The conflict is recorded: delivery attempt `conflict_quarantined`, audit action `intake_conflict_quarantined`, `has_conflicting_redelivery`, the `conflicting_redelivery` attention flag and warning.
 - Resolution belongs to an authorized operator, or to a later workflow that gives enough information for a meaningful decision. Employees are not required to acknowledge the warning (section 10).
 - While unresolved, the conflict blocks internal approval (section 12) and mark handled (section 13), and the item stays in the default inbox view (section 14) (D-018).
+- A conflict that arrives after a decision is surfaced and changes none: an earlier approval or handling record stays, with its history (sections 12 and 13) (D-020).
 - The resolution workflow is future work. v0.1 defines no resolution operation and no route to the quarantined bytes. Who the operator is and how they get access stay open (**U-04**).
 
 **Delivery attempts** (`DeliveryAttempt`) record every authenticated attempt within the limits. Unauthenticated attempts go to a security log (`SecurityLogEntry`) holding no payload or credential.
@@ -117,6 +118,8 @@ When a linked newer message arrives:
 - it lists the message in `related_messages` and gains a computed `newer_related_message` warning that must be acknowledged before any later approval;
 - an approval already given is **not** revoked; the request stays approved and flagged;
 - a newer message containing materials creates a separate draft carrying `possible_follow_up`.
+
+**Conflicts on linked messages** (D-020). An unresolved conflicting redelivery of a linked message does not block a request originating from another message. It must stay visible on the relevant linked-message entry. **`LinkedMessage` does not carry it yet** (section 16).
 
 **Same sender.** An unlinked message from the same sender within seven days may raise `possible_follow_up_same_sender`. It is informational, lists no related IDs, blocks nothing and needs no acknowledgment.
 
@@ -316,7 +319,8 @@ Anything else is `409 invalid_state` with the current state.
   - `catalog_check_sha256` is the SHA-256 of the stored `catalog_check`, serialized as in section 1.
   - Neither is ever recomputed or edited. Later catalog changes show in the live evaluation; revocation changes only the revocation fields.
   - The models reject an approval whose check omits a line, names another SKU or unit, states values other than the line's and the checked SKU's, or contains a difference without its acknowledgment. They check that the recorded values are consistent, not that comparison outcomes are correct or that the values match the real catalog; those depend on the backend.
-- Reopening revokes the approval and keeps the record. A warning that arises after approval is shown but does not revoke it. This includes a conflicting redelivery: the earlier approval stays, the request shows the warning and blocker, and after a reopen it cannot be approved again while the conflict is unresolved.
+- Reopening revokes the approval and keeps the record. A warning that arises after approval is shown but does not revoke it.
+- **A conflicting redelivery that arrives after approval** (D-020) preserves the approval and its history. Nothing is revoked automatically and the request's review state does not change. The request shows the warning and blocker, and the item is in `needs_review`. After a reopen it cannot be approved again while the conflict is unresolved.
 - Approval creates no message, quote, export, order or reservation. v0.1 has no send endpoint, send permission or outbound adapter.
 - A future send needs its own endpoint, permission, explicit confirmation, idempotency key and audit record, and must reference an active approval.
 
@@ -328,7 +332,7 @@ Anything else is `409 invalid_state` with the current state.
 - Needs `communication:handle`, CSRF, an idempotency key and `expected_handling_version`. History is append-only and audited.
 - It can be reopened, with a reason. It deletes nothing and clears no linked warning.
 - **A communication with an unresolved conflicting redelivery cannot be marked handled** (D-018): `mark_handled_allowed` is false and the call returns `409 invalid_state`. The conflict state is read in the same transaction.
-- Handling recorded before the conflict arrived is kept, not reopened automatically. The item returns to the default inbox view and can be reopened as usual.
+- **A conflict that arrives after mark handled** (D-020) preserves the handling record and its history. Nothing is reopened or erased automatically. The item shows the conflict and returns to `needs_review`. It can be reopened as usual, but not marked handled again while the conflict is unresolved.
 - A manual draft requires reopening first.
 
 ## 14. Authentication, authorization and API
@@ -440,6 +444,7 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - D-017 applies when the employee cannot inspect the quarantined payload. No v0.1 route shows it, so `conflicting_redelivery` never requires acknowledgment in v0.1. A workflow that shows it needs a new decision.
 - D-018 is applied to the request's originating message. The blocker is listed in every review state, and a refused mark-handled call reuses `409 invalid_state`.
 - `has_conflicting_redelivery` and the attention flag are read as "unresolved".
+- D-020: "an unrelated request originating from another message" is read to include a request linked to the conflicted message. Only a conflict on a request's own originating message blocks it.
 - D-019 B-1: queued and processing items without a decided request stay in the view.
 - D-019 B-2: new drafts have no operations or changes; a field operation that leaves state and value unchanged adds no entry; re-selecting the same SKU code adds no entry although the stored snapshot may differ.
 - D-019 B-3: a conflict ID is refused as ineligible; acknowledging a current informational warning is accepted.
@@ -466,9 +471,9 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - Quoted-history detection and HTML conversion are heuristics.
 - The API returns only the latest approval record. Earlier, revoked records and their catalog checks are retained in storage, with no v0.1 read route.
 - v0.1 cannot resolve or clear a conflict. Until a resolution workflow exists, an affected request can never be approved and an affected item stays in the default view. Editing and declining remain possible.
-- An approval given, or handling recorded, before a conflict arrived stays in place. Whether it should instead be revoked or reopened is not decided.
-- A conflict on a linked message does not block a request that originates from another message. Not decided.
-- The two points above, on conflict timing and linked messages, are the subject of D-020, which is proposed and not approved.
+- **D-020 is not fully represented.** `LinkedMessage`, used by requests, communication status and inbox items, has no conflict field, so a linked-message entry cannot show a conflict. The conflict shows only on that message's own inbox item, communication detail and any request originating from it. Closing this needs a schema change.
+- The API has no conflict detection time, so it cannot show whether a decision came before or after the conflict was detected.
+- An approval retained under D-020 stays active while the conflict is unresolved. v0.1 has no send or export; D-020 does not say whether a future one may use such an approval.
 - The models check that a request's conflict warning and blocker agree. They cannot check that the request reflects its communication's flag, refuse a call or select view items; the backend must.
 - Only `needs_review` has a defined predicate. The other inbox counts are named but their exact rules are not written.
 - An approved request that later receives a newer or follow-up message leaves the default view (D-019). The newer message is its own inbox item.
