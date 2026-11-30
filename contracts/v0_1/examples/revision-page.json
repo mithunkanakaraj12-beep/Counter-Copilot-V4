@@ -1,0 +1,328 @@
+{
+  "items": [
+    {
+      "version": 1,
+      "change_type": "model_proposal",
+      "review_state": "draft_ready",
+      "actor": {
+        "type": "system",
+        "person": null
+      },
+      "created_at": "2026-11-25T15:00:20Z",
+      "note": null,
+      "operations": [],
+      "changes": [],
+      "decision": null
+    },
+    {
+      "version": 2,
+      "change_type": "employee_edit",
+      "review_state": "draft_ready",
+      "actor": {
+        "type": "employee",
+        "person": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        }
+      },
+      "created_at": "2026-11-25T16:10:00Z",
+      "note": "Contractor's second sentence changes the OSB count.",
+      "operations": [
+        {
+          "op": "choose_candidate",
+          "target": {
+            "scope": "line",
+            "line_id": "4bb2b50c-1daf-5e85-a019-e6c077af0c2a",
+            "field": "quantity"
+          },
+          "candidate_index": 1
+        },
+        {
+          "op": "select_sku",
+          "line_id": "cec8bda7-beae-556f-b161-5b323be36d3e",
+          "sku_id": "77f612a1-8d7d-524f-8060-c72c09c83dd2"
+        },
+        {
+          "op": "select_sku",
+          "line_id": "4bb2b50c-1daf-5e85-a019-e6c077af0c2a",
+          "sku_id": "b52cb3a9-82ad-5604-86ec-f1168dcfcd4e"
+        }
+      ],
+      "changes": [
+        {
+          "target": {
+            "scope": "line",
+            "line_id": "cec8bda7-beae-556f-b161-5b323be36d3e",
+            "field": "sku"
+          },
+          "before": null,
+          "after": {
+            "state": null,
+            "text": "SYP-2X6-12-N2",
+            "sku_id": "77f612a1-8d7d-524f-8060-c72c09c83dd2"
+          }
+        },
+        {
+          "target": {
+            "scope": "line",
+            "line_id": "4bb2b50c-1daf-5e85-a019-e6c077af0c2a",
+            "field": "quantity"
+          },
+          "before": {
+            "state": "ambiguous",
+            "text": null,
+            "sku_id": null
+          },
+          "after": {
+            "state": "employee_entered",
+            "text": "24",
+            "sku_id": null
+          }
+        },
+        {
+          "target": {
+            "scope": "line",
+            "line_id": "4bb2b50c-1daf-5e85-a019-e6c077af0c2a",
+            "field": "sku"
+          },
+          "before": null,
+          "after": {
+            "state": null,
+            "text": "OSB-716",
+            "sku_id": "b52cb3a9-82ad-5604-86ec-f1168dcfcd4e"
+          }
+        }
+      ],
+      "decision": null
+    },
+    {
+      "version": 3,
+      "change_type": "internal_approval",
+      "review_state": "internally_approved",
+      "actor": {
+        "type": "employee",
+        "person": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        }
+      },
+      "created_at": "2026-11-25T16:12:00Z",
+      "note": null,
+      "operations": [],
+      "changes": [],
+      "decision": {
+        "reason": null,
+        "note": null,
+        "false_positive_warning_ids": [],
+        "action": "approve_internal",
+        "actor": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        },
+        "occurred_at": "2026-11-25T16:12:00Z",
+        "resulting_version": 3
+      }
+    },
+    {
+      "version": 4,
+      "change_type": "reopen",
+      "review_state": "draft_ready",
+      "actor": {
+        "type": "employee",
+        "person": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        }
+      },
+      "created_at": "2026-11-25T16:16:00Z",
+      "note": null,
+      "operations": [],
+      "changes": [],
+      "decision": {
+        "reason": "Contractor asked for another species.",
+        "note": null,
+        "false_positive_warning_ids": [],
+        "action": "reopen",
+        "actor": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        },
+        "occurred_at": "2026-11-25T16:16:00Z",
+        "resulting_version": 4
+      }
+    },
+    {
+      "version": 5,
+      "change_type": "employee_edit",
+      "review_state": "draft_ready",
+      "actor": {
+        "type": "employee",
+        "person": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        }
+      },
+      "created_at": "2026-11-25T16:18:00Z",
+      "note": null,
+      "operations": [
+        {
+          "op": "set_text_field",
+          "line_id": "cec8bda7-beae-556f-b161-5b323be36d3e",
+          "field": "species",
+          "value": "SPF"
+        }
+      ],
+      "changes": [
+        {
+          "target": {
+            "scope": "line",
+            "line_id": "cec8bda7-beae-556f-b161-5b323be36d3e",
+            "field": "species"
+          },
+          "before": {
+            "state": "extracted",
+            "text": "SYP",
+            "sku_id": null
+          },
+          "after": {
+            "state": "employee_entered",
+            "text": "SPF",
+            "sku_id": null
+          }
+        },
+        {
+          "target": {
+            "scope": "line",
+            "line_id": "cec8bda7-beae-556f-b161-5b323be36d3e",
+            "field": "sku"
+          },
+          "before": {
+            "state": null,
+            "text": "SYP-2X6-12-N2",
+            "sku_id": "77f612a1-8d7d-524f-8060-c72c09c83dd2"
+          },
+          "after": null
+        }
+      ],
+      "decision": null
+    },
+    {
+      "version": 6,
+      "change_type": "employee_edit",
+      "review_state": "draft_ready",
+      "actor": {
+        "type": "employee",
+        "person": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        }
+      },
+      "created_at": "2026-11-25T16:20:00Z",
+      "note": null,
+      "operations": [
+        {
+          "op": "add_line",
+          "line": {
+            "product": "Joist hanger",
+            "quantity": "10",
+            "unit": "box",
+            "dimensions_text": null,
+            "species": null,
+            "grade": null,
+            "treatment": null
+          },
+          "source_spans": []
+        }
+      ],
+      "changes": [],
+      "decision": null
+    },
+    {
+      "version": 7,
+      "change_type": "employee_edit",
+      "review_state": "draft_ready",
+      "actor": {
+        "type": "employee",
+        "person": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        }
+      },
+      "created_at": "2026-11-25T16:22:00Z",
+      "note": null,
+      "operations": [
+        {
+          "op": "remove_line",
+          "line_id": "f60585d5-661f-5aaf-8385-ceaee4cbb37b",
+          "reason": "Added by mistake."
+        }
+      ],
+      "changes": [],
+      "decision": null
+    },
+    {
+      "version": 8,
+      "change_type": "employee_edit",
+      "review_state": "draft_ready",
+      "actor": {
+        "type": "employee",
+        "person": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        }
+      },
+      "created_at": "2026-11-25T16:24:00Z",
+      "note": null,
+      "operations": [
+        {
+          "op": "restore_line",
+          "line_id": "f60585d5-661f-5aaf-8385-ceaee4cbb37b"
+        }
+      ],
+      "changes": [],
+      "decision": null
+    },
+    {
+      "version": 9,
+      "change_type": "decline",
+      "review_state": "declined",
+      "actor": {
+        "type": "employee",
+        "person": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        }
+      },
+      "created_at": "2026-11-25T16:26:00Z",
+      "note": null,
+      "operations": [],
+      "changes": [],
+      "decision": {
+        "reason": "Contractor cancelled (synthetic).",
+        "note": null,
+        "false_positive_warning_ids": [
+          "w-37edc1c959118ec1"
+        ],
+        "action": "decline",
+        "actor": {
+          "user_id": "1149c472-9a20-53a4-8678-dc3c67df307d",
+          "display_name": "Sam Ortiz (Synthetic)",
+          "active": true
+        },
+        "occurred_at": "2026-11-25T16:26:00Z",
+        "resulting_version": 9
+      }
+    }
+  ],
+  "next_cursor": null
+}

@@ -1,0 +1,921 @@
+Proposals carry dimensions as a string; grounded results carry `text` and `components` (`raw`, `magnitude`, `unit`).
+
+Counter Copilot V4 — Proposed Ground-Truth Benchmark Resolution Matrix (Commit 92a50a1)
+Notice: This matrix strictly evaluates schema compatibility and establishes ground-truth labels for the v0.1 contract. No AI model evaluation has been performed.
+
+Revision 4 (FINAL PROPOSED document, awaiting owner approval; not approved), 2026-11-28.
+Review status, as reported by the project owner: Gemini completed its final independent review of Revision 3 and found the matrix ready for owner approval, subject to separating model-quality scoring from the deterministic reference tests. Revision 4 applies that separation.
+
+Model-quality scoring (not yet run; no AI model has been evaluated)
+- Evidence is compared on source, exact quote text, occurrence and role.
+- Server-computed start and end offsets are not model output and are not scored.
+- Roles are stated on every quote. They are never inferred from quote order.
+- Job details are unscored.
+- The material-line recall denominator is the 32 expected material lines in this matrix. "framing pkg" (TC-024) is outside it.
+- Attachment warnings are not scored for TC-024 or TC-029.
+
+Deterministic reference-parser tests
+- Exact start and end offsets and occurrence-location behaviour are tested here.
+- "Warnings" and "Reference-parser warnings" are outputs of the reference grounding function.
+
+Application warnings
+- Kept separate. Expected but untested, and excluded from reference-parser evaluation.
+
+Notation
+- Each quote: "text" (source, occurrence, role; reference start and end).
+- occurrence counts matches from 0, including overlapping ones. start and end are zero-based Unicode code points, end exclusive. Values marked "reference" are for the deterministic tests only.
+- Line source: TC-021 to TC-025 keep their committed spans; every other material line uses the whole email.
+
+Requirements for the later fixture reconciliation
+- Canonical benchmark data stores every evidence role explicitly. The reference rules give the same field results if the TC-011 to TC-013 roles are swapped, so consistency tests must compare roles directly.
+- No candidates are added to TC-013.
+- No schema or parser behaviour changes.
+- gemini_labels.json keeps its original contents as historical evidence. If this matrix is approved, separate documentation will mark that file superseded, and the old generated reports will be marked superseded or regenerated from the new canonical benchmark.
+- Nothing in the repository has been changed for this revision.
+
+TC-001
+
+Original Wording: "Need 50 pieces of 2x4x8 SPF standard grade."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Need 50 pieces of 2x4x8 SPF standard grade." (source=body_text, occurrence=0, role=supports; reference start=0, end=43)
+
+Qty: state=extracted, value=50 [Evidence: "50" (source=body_text, occurrence=0, role=supports; reference start=5, end=7)]
+
+Unit: state=extracted, value=piece [Evidence: "pieces" (source=body_text, occurrence=0, role=supports; reference start=8, end=14)]
+
+Dimensions: state=extracted, value=2x4x8 [Evidence: "2x4x8" (source=body_text, occurrence=0, role=supports; reference start=18, end=23)]
+
+Product: state=missing, value=null
+
+Species: state=extracted, value=SPF [Evidence: "SPF" (source=body_text, occurrence=0, role=supports; reference start=24, end=27)]
+
+Grade: state=extracted, value=standard [Evidence: "standard grade" (source=body_text, occurrence=0, role=supports; reference start=28, end=42)]
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-002
+
+Original Wording: "Quote me on 100 sheets of 7/16 OSB."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Quote me on 100 sheets of 7/16 OSB." (source=body_text, occurrence=0, role=supports; reference start=0, end=35)
+
+Qty: state=extracted, value=100 [Evidence: "100" (source=body_text, occurrence=0, role=supports; reference start=12, end=15)]
+
+Unit: state=extracted, value=sheet [Evidence: "sheets" (source=body_text, occurrence=0, role=supports; reference start=16, end=22)]
+
+Dimensions: state=extracted, value=7/16 [Evidence: "7/16" (source=body_text, occurrence=0, role=supports; reference start=26, end=30)]
+
+Product: state=extracted, value=OSB [Evidence: "OSB" (source=body_text, occurrence=0, role=supports; reference start=31, end=34)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-003
+
+Original Wording: "Can I get a price on 20 2x6x12 treated boards?"
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Can I get a price on 20 2x6x12 treated boards?" (source=body_text, occurrence=0, role=supports; reference start=0, end=46)
+
+Qty: state=extracted, value=20 [Evidence: "20" (source=body_text, occurrence=0, role=supports; reference start=21, end=23)]
+
+Unit: state=ambiguous, value=null, ambiguity_reason=unrecognized_term, candidates=[] [Evidence: "boards" (source=body_text, occurrence=0, role=supports; reference start=39, end=45)]
+
+Dimensions: state=extracted, value=2x6x12 [Evidence: "2x6x12" (source=body_text, occurrence=0, role=supports; reference start=24, end=30)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=extracted, value=treated [Evidence: "treated" (source=body_text, occurrence=0, role=supports; reference start=31, end=38)]
+
+Warnings: None
+
+TC-004
+
+Original Wording: "Send over 40 bags of 80lb Quikrete."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Send over 40 bags of 80lb Quikrete." (source=body_text, occurrence=0, role=supports; reference start=0, end=35)
+
+Qty: state=extracted, value=40 [Evidence: "40" (source=body_text, occurrence=0, role=supports; reference start=10, end=12)]
+
+Unit: state=extracted, value=bag [Evidence: "bags" (source=body_text, occurrence=0, role=supports; reference start=13, end=17)]
+
+Dimensions: state=missing, value=null
+
+Product: state=extracted, value=Quikrete [Evidence: "Quikrete" (source=body_text, occurrence=0, role=supports; reference start=26, end=34)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Source-only: "80lb" (remains in the original text and the whole-email line source evidence; no field, field evidence or warning)
+
+Warnings: None
+
+TC-005
+
+Original Wording: "I need 200 linear feet of 1x4 primed pine trim."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "I need 200 linear feet of 1x4 primed pine trim." (source=body_text, occurrence=0, role=supports; reference start=0, end=47)
+
+Qty: state=extracted, value=200 [Evidence: "200" (source=body_text, occurrence=0, role=supports; reference start=7, end=10)]
+
+Unit: state=extracted, value=linear_foot [Evidence: "linear feet" (source=body_text, occurrence=0, role=supports; reference start=11, end=22)]
+
+Dimensions: state=extracted, value=1x4 [Evidence: "1x4" (source=body_text, occurrence=0, role=supports; reference start=26, end=29)]
+
+Product: state=extracted, value=trim [Evidence: "trim" (source=body_text, occurrence=0, role=supports; reference start=42, end=46)]
+
+Species: state=extracted, value=pine [Evidence: "pine" (source=body_text, occurrence=0, role=supports; reference start=37, end=41)]
+
+Grade: state=missing, value=null
+
+Treatment: state=extracted, value=primed [Evidence: "primed" (source=body_text, occurrence=0, role=supports; reference start=30, end=36)]
+
+Warnings: None
+
+TC-006
+
+Original Wording: "Send me some 2x4x10s for tomorrow."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Send me some 2x4x10s for tomorrow." (source=body_text, occurrence=0, role=supports; reference start=0, end=34)
+
+Qty: state=ambiguous, value=null, ambiguity_reason=number_word, candidates=[] [Evidence: "some" (source=body_text, occurrence=0, role=supports; reference start=8, end=12)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x4x10 [Evidence: "2x4x10s" (source=body_text, occurrence=0, role=supports; reference start=13, end=20)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-007
+
+Original Wording: "Need 30 2x6s."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Need 30 2x6s." (source=body_text, occurrence=0, role=supports; reference start=0, end=13)
+
+Qty: state=extracted, value=30 [Evidence: "30" (source=body_text, occurrence=0, role=supports; reference start=5, end=7)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x6 [Evidence: "2x6s" (source=body_text, occurrence=0, role=supports; reference start=8, end=12)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-008
+
+Original Wording: "Quote for 50 pieces of pine."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Quote for 50 pieces of pine." (source=body_text, occurrence=0, role=supports; reference start=0, end=28)
+
+Qty: state=extracted, value=50 [Evidence: "50" (source=body_text, occurrence=0, role=supports; reference start=10, end=12)]
+
+Unit: state=extracted, value=piece [Evidence: "pieces" (source=body_text, occurrence=0, role=supports; reference start=13, end=19)]
+
+Dimensions: state=missing, value=null
+
+Product: state=missing, value=null
+
+Species: state=extracted, value=pine [Evidence: "pine" (source=body_text, occurrence=0, role=supports; reference start=23, end=27)]
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-009
+
+Original Wording: "We need a bunk of 1/2 inch plywood."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "We need a bunk of 1/2 inch plywood." (source=body_text, occurrence=0, role=supports; reference start=0, end=35)
+
+Qty: state=ambiguous, value=null, ambiguity_reason=number_word, candidates=[] [Evidence: "a" (source=body_text, occurrence=0, role=supports; reference start=8, end=9)]
+
+Unit: state=ambiguous, value=null, ambiguity_reason=unrecognized_term, candidates=[] [Evidence: "bunk" (source=body_text, occurrence=0, role=supports; reference start=10, end=14)]
+
+Dimensions: state=extracted, value=1/2 inch [Evidence: "1/2 inch" (source=body_text, occurrence=0, role=supports; reference start=18, end=26)]
+
+Product: state=extracted, value=plywood [Evidence: "plywood" (source=body_text, occurrence=0, role=supports; reference start=27, end=34)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-010
+
+Original Wording: "Give me your best price on 2x8 floor joists."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Give me your best price on 2x8 floor joists." (source=body_text, occurrence=0, role=supports; reference start=0, end=44)
+
+Qty: state=missing, value=null
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x8 [Evidence: "2x8" (source=body_text, occurrence=0, role=supports; reference start=27, end=30)]
+
+Product: state=extracted, value=floor joists [Evidence: "floor joists" (source=body_text, occurrence=0, role=supports; reference start=31, end=43)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-011
+
+Original Wording: "I need 50 of the 2x4x8s, wait actually make it 60."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "I need 50 of the 2x4x8s, wait actually make it 60." (source=body_text, occurrence=0, role=supports; reference start=0, end=50)
+
+Qty: state=ambiguous, value=null, ambiguity_reason=conflicting_statements, candidates=["50", "60"] [Evidence: "50" (source=body_text, occurrence=0, role=conflicts; reference start=7, end=9), "60" (source=body_text, occurrence=0, role=supports; reference start=47, end=49)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x4x8 [Evidence: "2x4x8s" (source=body_text, occurrence=0, role=supports; reference start=17, end=23)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: possible_correction_language
+
+TC-012
+
+Original Wording: "Can you send twenty (10) 4x4x10 treated posts?"
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Can you send twenty (10) 4x4x10 treated posts?" (source=body_text, occurrence=0, role=supports; reference start=0, end=46)
+
+Qty: state=ambiguous, value=null, ambiguity_reason=conflicting_statements, candidates=["20", "10"] [Evidence: "twenty" (source=body_text, occurrence=0, role=supports; reference start=13, end=19), "10" (source=body_text, occurrence=0, role=conflicts; reference start=21, end=23)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=4x4x10 [Evidence: "4x4x10" (source=body_text, occurrence=0, role=supports; reference start=25, end=31)]
+
+Product: state=extracted, value=posts [Evidence: "posts" (source=body_text, occurrence=0, role=supports; reference start=40, end=45)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=extracted, value=treated [Evidence: "treated" (source=body_text, occurrence=0, role=supports; reference start=32, end=39)]
+
+Warnings: None
+
+TC-013
+
+Original Wording: "Need 2x6x12s. No, scratch that, I need 16 footers."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Need 2x6x12s. No, scratch that, I need 16 footers." (source=body_text, occurrence=0, role=supports; reference start=0, end=50)
+
+Qty: state=missing, value=null
+
+Unit: state=missing, value=null
+
+Dimensions: state=ambiguous, value=null, ambiguity_reason=conflicting_statements, candidates=[] [Evidence: "2x6x12s" (source=body_text, occurrence=0, role=conflicts; reference start=5, end=12), "16 footers" (source=body_text, occurrence=0, role=supports; reference start=39, end=49)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: possible_correction_language
+
+TC-014
+
+Original Wording: "Order 500 feet of 2x4."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Order 500 feet of 2x4." (source=body_text, occurrence=0, role=supports; reference start=0, end=22)
+
+Qty: state=extracted, value=500 [Evidence: "500" (source=body_text, occurrence=0, role=supports; reference start=6, end=9)]
+
+Unit: state=ambiguous, value=null, ambiguity_reason=unrecognized_term, candidates=[] [Evidence: "feet" (source=body_text, occurrence=0, role=supports; reference start=10, end=14)]
+
+Dimensions: state=extracted, value=2x4 [Evidence: "2x4" (source=body_text, occurrence=0, role=supports; reference start=18, end=21)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-015
+
+Original Wording: "Need 100 2x4x92-5/8 precut studs."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Need 100 2x4x92-5/8 precut studs." (source=body_text, occurrence=0, role=supports; reference start=0, end=33)
+
+Qty: state=extracted, value=100 [Evidence: "100" (source=body_text, occurrence=0, role=supports; reference start=5, end=8)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x4x92-5/8 [Evidence: "2x4x92-5/8" (source=body_text, occurrence=0, role=supports; reference start=9, end=19)]
+
+Product: state=extracted, value=precut studs [Evidence: "precut studs" (source=body_text, occurrence=0, role=supports; reference start=20, end=32)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-016
+
+Original Wording: "Gimme a lift of plywod 3/4 CDX."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Gimme a lift of plywod 3/4 CDX." (source=body_text, occurrence=0, role=supports; reference start=0, end=31)
+
+Qty: state=ambiguous, value=null, ambiguity_reason=number_word, candidates=[] [Evidence: "a" (source=body_text, occurrence=0, role=supports; reference start=6, end=7)]
+
+Unit: state=ambiguous, value=null, ambiguity_reason=unrecognized_term, candidates=[] [Evidence: "lift" (source=body_text, occurrence=0, role=supports; reference start=8, end=12)]
+
+Dimensions: state=extracted, value=3/4 [Evidence: "3/4" (source=body_text, occurrence=0, role=supports; reference start=23, end=26)]
+
+Product: state=extracted, value=plywod [Evidence: "plywod" (source=body_text, occurrence=0, role=supports; reference start=16, end=22)]
+
+Species: state=missing, value=null
+
+Grade: state=extracted, value=CDX [Evidence: "CDX" (source=body_text, occurrence=0, role=supports; reference start=27, end=30)]
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-017
+
+Original Wording: "Need 40 pt 2x4x8s."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Need 40 pt 2x4x8s." (source=body_text, occurrence=0, role=supports; reference start=0, end=18)
+
+Qty: state=extracted, value=40 [Evidence: "40" (source=body_text, occurrence=0, role=supports; reference start=5, end=7)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x4x8 [Evidence: "2x4x8s" (source=body_text, occurrence=0, role=supports; reference start=11, end=17)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=extracted, value=pt [Evidence: "pt" (source=body_text, occurrence=0, role=supports; reference start=8, end=10)]
+
+Warnings: None
+
+TC-018
+
+Original Wording: "Send 50 sticks of #4 rebar 20ft."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Send 50 sticks of #4 rebar 20ft." (source=body_text, occurrence=0, role=supports; reference start=0, end=32)
+
+Qty: state=extracted, value=50 [Evidence: "50" (source=body_text, occurrence=0, role=supports; reference start=5, end=7)]
+
+Unit: state=ambiguous, value=null, ambiguity_reason=unrecognized_term, candidates=[] [Evidence: "sticks" (source=body_text, occurrence=0, role=supports; reference start=8, end=14)]
+
+Dimensions: state=extracted, value=20ft [Evidence: "20ft" (source=body_text, occurrence=0, role=supports; reference start=27, end=31)]
+
+Product: state=extracted, value=rebar [Evidence: "rebar" (source=body_text, occurrence=0, role=supports; reference start=21, end=26)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-019
+
+Original Wording: "Need 20 sheets of half inch zip."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Need 20 sheets of half inch zip." (source=body_text, occurrence=0, role=supports; reference start=0, end=32)
+
+Qty: state=extracted, value=20 [Evidence: "20" (source=body_text, occurrence=0, role=supports; reference start=5, end=7)]
+
+Unit: state=extracted, value=sheet [Evidence: "sheets" (source=body_text, occurrence=0, role=supports; reference start=8, end=14)]
+
+Dimensions: state=ambiguous, value=null, ambiguity_reason=unreadable, candidates=[] [Evidence: "half inch" (source=body_text, occurrence=0, role=supports; reference start=18, end=27)]
+
+Product: state=extracted, value=zip [Evidence: "zip" (source=body_text, occurrence=0, role=supports; reference start=28, end=31)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-020
+
+Original Wording: "Drop off 50 five-quarter by six sixteen foot cedar decking."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Drop off 50 five-quarter by six sixteen foot cedar decking." (source=body_text, occurrence=0, role=supports; reference start=0, end=59)
+
+Qty: state=extracted, value=50 [Evidence: "50" (source=body_text, occurrence=0, role=supports; reference start=9, end=11)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=ambiguous, value=null, ambiguity_reason=unreadable, candidates=[] [Evidence: "five-quarter by six sixteen foot" (source=body_text, occurrence=0, role=supports; reference start=12, end=44)]
+
+Product: state=extracted, value=decking [Evidence: "decking" (source=body_text, occurrence=0, role=supports; reference start=51, end=58)]
+
+Species: state=extracted, value=cedar [Evidence: "cedar" (source=body_text, occurrence=0, role=supports; reference start=45, end=50)]
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-021
+
+Original Wording: "Need 50 2x4x8 SPF, 20 sheets 7/16 OSB, and 2 boxes of 3-inch sinkers."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line 1:
+
+Line source: "50 2x4x8 SPF" (source=body_text, occurrence=0, role=supports; reference start=5, end=17)
+
+Qty: state=extracted, value=50 [Evidence: "50" (source=body_text, occurrence=0, role=supports; reference start=5, end=7)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x4x8 [Evidence: "2x4x8" (source=body_text, occurrence=0, role=supports; reference start=8, end=13)]
+
+Product: state=missing, value=null
+
+Species: state=extracted, value=SPF [Evidence: "SPF" (source=body_text, occurrence=0, role=supports; reference start=14, end=17)]
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Line 2:
+
+Line source: "20 sheets 7/16 OSB" (source=body_text, occurrence=0, role=supports; reference start=19, end=37)
+
+Qty: state=extracted, value=20 [Evidence: "20" (source=body_text, occurrence=0, role=supports; reference start=19, end=21)]
+
+Unit: state=extracted, value=sheet [Evidence: "sheets" (source=body_text, occurrence=0, role=supports; reference start=22, end=28)]
+
+Dimensions: state=extracted, value=7/16 [Evidence: "7/16" (source=body_text, occurrence=0, role=supports; reference start=29, end=33)]
+
+Product: state=extracted, value=OSB [Evidence: "OSB" (source=body_text, occurrence=0, role=supports; reference start=34, end=37)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Line 3:
+
+Line source: "2 boxes of 3-inch sinkers" (source=body_text, occurrence=0, role=supports; reference start=43, end=68)
+
+Qty: state=extracted, value=2 [Evidence: "2" (source=body_text, occurrence=2, role=supports; reference start=43, end=44)]
+
+Unit: state=extracted, value=box [Evidence: "boxes" (source=body_text, occurrence=0, role=supports; reference start=45, end=50)]
+
+Dimensions: state=extracted, value=3-inch [Evidence: "3-inch" (source=body_text, occurrence=0, role=supports; reference start=54, end=60)]
+
+Product: state=extracted, value=sinkers [Evidence: "sinkers" (source=body_text, occurrence=0, role=supports; reference start=61, end=68)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-022
+
+Original Wording: "100 2x6x10 SYP #1. Also 50 LU24 joist hangers."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line 1:
+
+Line source: "100 2x6x10 SYP #1" (source=body_text, occurrence=0, role=supports; reference start=0, end=17)
+
+Qty: state=extracted, value=100 [Evidence: "100" (source=body_text, occurrence=0, role=supports; reference start=0, end=3)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x6x10 [Evidence: "2x6x10" (source=body_text, occurrence=0, role=supports; reference start=4, end=10)]
+
+Product: state=missing, value=null
+
+Species: state=extracted, value=SYP [Evidence: "SYP" (source=body_text, occurrence=0, role=supports; reference start=11, end=14)]
+
+Grade: state=extracted, value=#1 [Evidence: "#1" (source=body_text, occurrence=0, role=supports; reference start=15, end=17)]
+
+Treatment: state=missing, value=null
+
+Line 2:
+
+Line source: "50 LU24 joist hangers" (source=body_text, occurrence=0, role=supports; reference start=24, end=45)
+
+Qty: state=extracted, value=50 [Evidence: "50" (source=body_text, occurrence=0, role=supports; reference start=24, end=26)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=missing, value=null
+
+Product: state=extracted, value=LU24 joist hangers [Evidence: "LU24 joist hangers" (source=body_text, occurrence=0, role=supports; reference start=27, end=45)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-023
+
+Original Wording: "Send 40 bags portland and 100 1/2x10 anchor bolts."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line 1:
+
+Line source: "40 bags portland" (source=body_text, occurrence=0, role=supports; reference start=5, end=21)
+
+Qty: state=extracted, value=40 [Evidence: "40" (source=body_text, occurrence=0, role=supports; reference start=5, end=7)]
+
+Unit: state=extracted, value=bag [Evidence: "bags" (source=body_text, occurrence=0, role=supports; reference start=8, end=12)]
+
+Dimensions: state=missing, value=null
+
+Product: state=extracted, value=portland [Evidence: "portland" (source=body_text, occurrence=0, role=supports; reference start=13, end=21)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Line 2:
+
+Line source: "100 1/2x10 anchor bolts" (source=body_text, occurrence=0, role=supports; reference start=26, end=49)
+
+Qty: state=extracted, value=100 [Evidence: "100" (source=body_text, occurrence=0, role=supports; reference start=26, end=29)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=1/2x10 [Evidence: "1/2x10" (source=body_text, occurrence=0, role=supports; reference start=30, end=36)]
+
+Product: state=extracted, value=anchor bolts [Evidence: "anchor bolts" (source=body_text, occurrence=0, role=supports; reference start=37, end=49)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-024
+
+Original Wording: "Need framing pkg for attached plan. Send 100 2x4x8s to start."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Send 100 2x4x8s to start." (source=body_text, occurrence=0, role=supports; reference start=36, end=61)
+
+Qty: state=extracted, value=100 [Evidence: "100" (source=body_text, occurrence=0, role=supports; reference start=41, end=44)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x4x8 [Evidence: "2x4x8s" (source=body_text, occurrence=0, role=supports; reference start=45, end=51)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Contextual only: "framing pkg" (not a material line; outside the material-line recall denominator and the line source span; no field and no warning)
+
+Attachment warnings: not scored
+
+Warnings: None
+
+TC-025
+
+Original Wording: "40 2x8x16 PT and 10 rolls of tyvek housewrap."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line 1:
+
+Line source: "40 2x8x16 PT" (source=body_text, occurrence=0, role=supports; reference start=0, end=12)
+
+Qty: state=extracted, value=40 [Evidence: "40" (source=body_text, occurrence=0, role=supports; reference start=0, end=2)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x8x16 [Evidence: "2x8x16" (source=body_text, occurrence=0, role=supports; reference start=3, end=9)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=extracted, value=PT [Evidence: "PT" (source=body_text, occurrence=0, role=supports; reference start=10, end=12)]
+
+Line 2:
+
+Line source: "10 rolls of tyvek housewrap" (source=body_text, occurrence=0, role=supports; reference start=17, end=44)
+
+Qty: state=extracted, value=10 [Evidence: "10" (source=body_text, occurrence=0, role=supports; reference start=17, end=19)]
+
+Unit: state=extracted, value=roll [Evidence: "rolls" (source=body_text, occurrence=0, role=supports; reference start=20, end=25)]
+
+Dimensions: state=missing, value=null
+
+Product: state=extracted, value=tyvek housewrap [Evidence: "tyvek housewrap" (source=body_text, occurrence=0, role=supports; reference start=29, end=44)]
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+TC-026
+
+Original Wording: "When is my invoice for job 123 due?"
+
+Expected Classification: non_request
+
+Expected Lines & States: [Empty material list]
+
+Warnings: None
+
+TC-027
+
+Original Wording: "Add 20 more 2x4x10s to yesterday's order."
+
+Expected Classification: follow_up
+
+Expected Lines & States:
+
+Line source: "Add 20 more 2x4x10s to yesterday's order." (source=body_text, occurrence=0, role=supports; reference start=0, end=41)
+
+Qty: state=ambiguous, value=null, ambiguity_reason=relative_quantity, candidates=[] [Evidence: "20 more" (source=body_text, occurrence=0, role=supports; reference start=4, end=11)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x4x10 [Evidence: "2x4x10s" (source=body_text, occurrence=0, role=supports; reference start=12, end=19)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Reference-parser warnings: None
+
+Application warnings (expected, untested; excluded from reference-parser evaluation): possible_follow_up
+
+TC-028
+
+Original Wording: "Do you guys stock Trex Transcend in Island Mist?"
+
+Expected Classification: uncertain
+
+Expected Lines & States: [Empty material list]
+
+Reference-parser warnings: None
+
+Application warnings (expected, untested; excluded from reference-parser evaluation): uncertain_classification
+
+TC-029
+
+Original Wording: "See attached lumber list for the Smith job."
+
+Expected Classification: uncertain
+
+Expected Lines & States: [Empty material list]
+
+Attachment warnings: not scored
+
+Reference-parser warnings: None
+
+Application warnings (expected, untested; excluded from reference-parser evaluation): uncertain_classification
+
+TC-030
+
+Original Wording: "Give me your cheapest 2x4s, need about 100 of them."
+
+Expected Classification: material_request
+
+Expected Lines & States:
+
+Line source: "Give me your cheapest 2x4s, need about 100 of them." (source=body_text, occurrence=0, role=supports; reference start=0, end=51)
+
+Qty: state=ambiguous, value=null, ambiguity_reason=approximate, candidates=[] [Evidence: "about 100" (source=body_text, occurrence=0, role=supports; reference start=33, end=42)]
+
+Unit: state=missing, value=null
+
+Dimensions: state=extracted, value=2x4 [Evidence: "2x4s" (source=body_text, occurrence=0, role=supports; reference start=22, end=26)]
+
+Product: state=missing, value=null
+
+Species: state=missing, value=null
+
+Grade: state=missing, value=null
+
+Treatment: state=missing, value=null
+
+Warnings: None
+
+END OF CASES
+
+Change log
+
+Revision 2 (from the first matrix)
+- TC-004: removed the "80lb" note from the product line; marked "80lb" source-only.
+- TC-009: dimensions value "1/2" changed to "1/2 inch".
+- TC-020: product changed from missing to extracted "decking".
+- TC-021: line 3 quantity quote "2" pinned to occurrence 2 (code points 43 to 44).
+- TC-027 to TC-029: application warnings separated from reference-parser warnings.
+
+Revision 3
+- TC-005: product changed from missing to extracted "trim".
+- TC-012: product changed from missing to extracted "posts".
+- TC-024: "framing pkg" noted as contextual only.
+- TC-027 to TC-029: application warnings marked expected, untested and excluded from reference-parser evaluation.
+- All material lines: line source added.
+- Preface replaced; evaluation scope, conventions and historical record added.
+
+Revision 4
+- Every quote, including line sources, now states source, occurrence, role and reference offsets.
+- TC-011 quantity roles: "50" conflicts and "60" supports (the fixture builder's order-based default was the reverse).
+- TC-012 quantity roles: "twenty" supports and "10" conflicts (same as the default, now explicit).
+- TC-013 dimensions roles: "16 footers" supports and "2x6x12s" conflicts (the order-based default on the Revision 3 quote order was the reverse). Candidates stay empty.
+- All other quotes: role "supports".
+- TC-024: "framing pkg" stated to be outside the recall denominator.
+- TC-024 and TC-029: attachment warnings marked not scored.
+- Header rewritten to separate model-quality scoring from deterministic reference tests; open-items list replaced by the lists below.
+- No field state, value, reason, candidate, quote, classification, warning code, line count or email wording changed.
+
+Remaining owner decisions
+1. Final approval of this matrix as ground truth.
+2. Confirm role "supports" on the 12 ambiguous fields that have a single quote: TC-003 unit; TC-006 quantity; TC-009 quantity and unit; TC-014 unit; TC-016 quantity and unit; TC-018 unit; TC-019 and TC-020 dimensions; TC-027 and TC-030 quantity.
+3. Decide whether line source quotes are scored for a model, or used only in reference tests. Recommended: reference tests only.
+4. Decide how predicted lines are matched to expected lines, and whether the order of quotes or candidates matters. Recommended: ignore both orders.
+5. Set accuracy thresholds (U-22). The original rubric's percentages remain proposals.
+
+Known limitations
+- "80lb" (TC-004), "#4" (TC-018) and "cheapest" (TC-030) are in no field.
+- The benchmark emails have no attachments.
+- The original rubric names a General Inquiry class that the contract does not have.
+
