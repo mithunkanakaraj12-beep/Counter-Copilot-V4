@@ -431,6 +431,8 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 
 ## 16. Interpretations and known limitations
 
+**Ratified by the owner on 2026-11-29 (DECISIONS.md, D-019 ratification):** the false-positive subset rule applies to approval only, while a decline's IDs must still be unique, current and heuristic; an approved or declined request leaves `needs_review` even if its communication failed processing, and a failed communication without a decided request stays; invalid, stale or ineligible warning IDs return `422 validation_failed` before blockers, with no state change.
+
 **Interpretations made while implementing. Reviewers should confirm or change them.**
 - 1 MB and 256 KB are read as decimal, matching 25 MB = 25,000,000 bytes.
 - "Selected in the same edit" (N-4) is implemented as a `select_sku` that follows the change in the operation list; one listed before the change is cleared by it.
@@ -438,9 +440,9 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - D-017 applies when the employee cannot inspect the quarantined payload. No v0.1 route shows it, so `conflicting_redelivery` never requires acknowledgment in v0.1. A workflow that shows it needs a new decision.
 - D-018 is applied to the request's originating message. The blocker is listed in every review state, and a refused mark-handled call reuses `409 invalid_state`.
 - `has_conflicting_redelivery` and the attention flag are read as "unresolved".
-- D-019 B-1: an approved or declined request leaves the view even if its communication failed processing (a decided manual draft). Queued and processing items stay.
+- D-019 B-1: queued and processing items without a decided request stay in the view.
 - D-019 B-2: new drafts have no operations or changes; a field operation that leaves state and value unchanged adds no entry; re-selecting the same SKU code adds no entry although the stored snapshot may differ.
-- D-019 B-3: the subset rule applies to approval only; ID errors use `422 validation_failed` and come before blockers; a conflict ID is refused as ineligible; informational IDs are accepted.
+- D-019 B-3: a conflict ID is refused as ineligible; acknowledging a current informational warning is accepted.
 - `html_derived_text` is informational.
 - "an", "dozens" and "several" are treated like the five approved vague words. Added words for approximation, bounds, dozens, large scales and fractions were not individually approved; they only make a field more cautious.
 - "over" directly after "send", "sending", "sent", "bring" or "ship" is read as "send them over", not as a bound.
