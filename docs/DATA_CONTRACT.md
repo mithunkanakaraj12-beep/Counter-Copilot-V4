@@ -1,8 +1,11 @@
-# Counter Copilot V4 — Data Contract v0.1 (revised proposal)
+# Counter Copilot V4 — Data Contract v0.1
 
-**Status: revised proposal for independent review. Not approved, not frozen, not implemented.**
+**Status: APPROVED AND FROZEN (D-013, approved by the project owner on 2026-11-29). Not implemented.**
 
-This revision applies the owner decisions of November 26, 2026 (DECISIONS.md, D-014). Those decisions are approved. The contract as a whole (D-013) is not.
+**Approved baseline:** commit `596679f52abc9f5efafac63525c5d904d50d92cf`, meaning this document and `contracts/v0_1/` at that revision, including the owner decisions D-014 to D-020 and `LinkedMessage.has_conflicting_redelivery` (DECISIONS.md).
+- Later commits that only record the approval do not change the contract. Changing it needs a new owner-approved decision.
+- "Proposal" labels written before the approval remain in the baseline files, including the OpenAPI title and version `0.1.0-proposal.2`, code comments and `contracts/v0_1/README.md`. This status supersedes them.
+- **Still required before live-data pilot use:** the retention decision (U-04) and line recall measured with a real model (LIN-001).
 
 It narrows the first contract to one slice and makes it exact:
 
@@ -440,7 +443,7 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 
 **Ratified by the owner on 2026-11-29 (DECISIONS.md, D-019 ratification):** the false-positive subset rule applies to approval only, while a decline's IDs must still be unique, current and heuristic; an approved or declined request leaves `needs_review` even if its communication failed processing, and a failed communication without a decided request stays; invalid, stale or ineligible warning IDs return `422 validation_failed` before blockers, with no state change.
 
-**Interpretations made while implementing. Reviewers should confirm or change them.**
+**Interpretations made while implementing.** They are part of the approved baseline (D-013); changing one needs a new owner-approved decision.
 - 1 MB and 256 KB are read as decimal, matching 25 MB = 25,000,000 bytes.
 - "Selected in the same edit" (N-4) is implemented as a `select_sku` that follows the change in the operation list; one listed before the change is cleared by it.
 - `possible_duplicate` requires acknowledgment (from the reviewed plan's table; the owner list does not name it).
@@ -484,7 +487,7 @@ The values are published in `openapi.yaml` (`info.x-limits`). The JSON limit app
 - English only.
 
 ## 17. Open decisions
-"Needed before" names the work that should not start until the decision is made.
+Approval of the contract (D-013) did not decide these; the proposed defaults remain proposals. "Needed before" names the work that should not start until the decision is made.
 
 | ID | Question | Proposed default | Needed before |
 |---|---|---|---|
