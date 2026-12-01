@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.core import clock, errors
 from app.core.contract import comparison
@@ -215,7 +215,9 @@ def _same_sender_unlinked(db, yard: str, item: Message) -> bool:
         return False
     linked = {*item.earlier, *item.newer}
     own = _order(item.record)
-    since = item.record.received_at - SAME_SENDER_WINDOW
+    earliest = datetime.min.replace(tzinfo=timezone.utc)
+    received = item.record.received_at
+    since = max(received - earliest, SAME_SENDER_WINDOW) - SAME_SENDER_WINDOW + earliest
     for row in db.execute(
         "SELECT record_json FROM communications WHERE yard_id = ? AND communication_id != ? "
         "AND sender_address IS NOT NULL AND lower(sender_address) = lower(?) "

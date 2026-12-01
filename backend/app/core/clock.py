@@ -12,7 +12,8 @@ def now() -> datetime:
 
 def text(value: datetime) -> str:
     """Fixed-width RFC 3339, so stored timestamps also sort correctly as strings."""
-    return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    utc = value.astimezone(timezone.utc).replace(tzinfo=None)
+    return utc.isoformat(timespec="microseconds") + "Z"  # years keep four digits
 
 
 def new_id() -> str:

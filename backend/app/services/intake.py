@@ -49,6 +49,7 @@ def _claimed_id(metadata: bytes | None, key: str) -> str | None:
     """Best-effort ID for the attempt log of a rejected submission."""
     try:
         value = json.loads(metadata)[key]
+        value.encode("utf-8")  # the standard parser lets lone surrogates through
     except Exception:
         return None
     return value if isinstance(value, str) and 0 < len(value) <= 512 else None

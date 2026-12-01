@@ -134,6 +134,21 @@ def test_errors_never_repeat_what_was_sent(api):
     assert marker not in refused["error"]["message"]
 
 
+@pytest.mark.parametrize("key", ["external_message_id", "external_event_id"])
+def test_an_unencodable_id_is_a_validation_error(api, key):
+    refused = api.deliver("normal.eml", expect=422, changes={key: "\ud800"})
+    assert refused["error"]["code"] == "validation_failed"
+    assert nothing_accepted(api) and api.count("quarantine") == 1
+
+
+@pytest.mark.parametrize("received", ["0001-01-01T00:00:00Z", "9999-12-31T23:59:59Z"])
+def test_extreme_receipt_times_do_not_break_any_view(api, received):
+    cid = api.deliver("normal.eml", received_at=received)["communication_id"]
+    assert api.communication(cid)["record"]["received_at"].startswith(received[:19])
+    assert api.draft(cid)["version"] == 1
+    assert [i["communication_id"] for i in api.inbox()] == [cid]
+
+
 # -- processing failures ------------------------------------------------------
 
 
