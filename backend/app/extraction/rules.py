@@ -117,7 +117,7 @@ ADDRESS = re.compile(
     r"(?![A-Za-z])"
 )
 JOB_REFERENCE = re.compile(
-    r"(?<![\w])(?:job|PO|P\.O\.)[ \t]*(?:(?:number|no\.)[ \t]*)?[#:][ \t]*"
+    r"(?<![\w])(?:job|PO|P\.O\.)[ \t]*(?:(?:number|no\.)[ \t]*)?(?:\#[ \t]*:?|:)[ \t]*"
     r"(?P<value>[A-Za-z0-9](?:[A-Za-z0-9-]{0,60}[A-Za-z0-9])?)",
     re.IGNORECASE,
 )
