@@ -1,0 +1,18 @@
+From: Jordan Reed (Synthetic) <jordan.reed@example.test>
+To: orders@example-yard.test
+Subject: Takeoff attached
+Message-ID: <synthetic-attachment@example.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset="utf-8"
+
+Please quote 8 sheets of 7/16 OSB. Full list attached.
+--b1
+Content-Type: text/csv; name="takeoff-synthetic.csv"
+Content-Disposition: attachment; filename="takeoff-synthetic.csv"
+
+qty,item
+99,synthetic row
+--b1--

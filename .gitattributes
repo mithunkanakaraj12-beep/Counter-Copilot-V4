@@ -1,0 +1,2 @@
+# Email fixtures are bytes: CRLF is part of the message and must never be converted.
+tests/fixtures/emails/*.eml -text whitespace=cr-at-eol

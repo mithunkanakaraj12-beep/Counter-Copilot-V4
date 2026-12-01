@@ -1,7 +1,7 @@
 # Counter Copilot V4 — Handoff
 
 ## Current status
-Data contract v0.1 is **approved and frozen** (D-013, 2026-11-29). The next phase is frontend and backend implementation against it; that has not started. No application code has been implemented or tested. External integrations are not connected.
+Data contract v0.1 is **approved and frozen** (D-013, 2026-11-29). Backend Phase 1, a development-only synthetic slice, is on branch `impl/backend-synthetic-intake` and awaits review (see below). No frontend code is recorded here. External integrations are not connected.
 
 ## Repository
 - Repository: mithunkanakaraj12-beep/Counter-Copilot-V4
@@ -28,7 +28,7 @@ Do not assume chat assistants share memory, files, credentials, or execution env
 
 ## Tests and integrations
 - Repository structure: scaffolded on this setup branch; review before merging.
-- Application tests: none; no application code exists.
+- Application tests: backend tests on `impl/backend-synthetic-intake` (`python -m pytest tests`, workflow `backend`). Synthetic data only.
 - Provider integrations: not connected.
 - Customer data: none authorized/configured.
 
@@ -38,7 +38,7 @@ Do not assume chat assistants share memory, files, credentials, or execution env
 - Files changed on the branch: docs/ (DATA_CONTRACT, DECISIONS, HANDOFF, ARCHITECTURE, BENCHMARK_COMPATIBILITY), contracts/v0_1/, tests/fixtures/synthetic_yard.json, .github/workflows/contract.yml
 - Decisions: D-014 approved (owner decisions of 2026-11-26) and applied. D-013, the contract itself, approved 2026-11-29 and frozen. D-015 (two separate 500-line limits) approved 2026-11-28 and applied. D-016 (ground-truth benchmark, Revision 4) approved 2026-11-28 and applied. D-017 (no employee acknowledgment for `conflicting_redelivery`) approved 2026-11-28 and applied. D-018 (an unresolved conflict blocks approval and mark handled, stays in the default view and is never recorded as acknowledged) approved 2026-11-28 and applied to the contract. D-019 (inbox queue, revision history, false-positive IDs) approved 2026-11-28 and applied to the contract; three of its implementation readings ratified by the owner on 2026-11-29. D-020 (conflicts that arrive after a decision) approved 2026-11-29 and applied to the contract, including the separately authorized `LinkedMessage.has_conflicting_redelivery` field.
 - Reviews on record: ChatGPT verified commit `924f469` and its CI runs and raised five items. The owner reports confirming the D-018 commit `6ff42fb` and its CI runs, and reports Claude 2's frontend compatibility review of `dad3a9b` as "frontend-ready with minor deferred issues", with no blockers (the deferred issues are not recorded here). No ChatGPT review of the changes after `924f469`, and no frontend review of the baseline's later `LinkedMessage` field, is recorded here.
-- Tests: see the latest `contract` workflow run on the branch. All checks concern the contract and reference functions; no application exists.
+- Tests: see the latest `contract` workflow run on the branch. Those checks concern the contract and reference functions, not an application.
 - QA matrix (`contracts/v0_1/qa/matrix.json`): 57 tests defined. 31 have reference-function coverage, 17 contract-shape coverage only, 8 need an application, and 1 (LIN-001, line recall) is an open model-quality gate. **None has been run against an application.**
 - Benchmark (`contracts/v0_1/benchmark/ground_truth.json`, D-016): 30 approved cases with 32 expected material lines; all 30 are reproduced by the reference grounding rules (`docs/BENCHMARK_COMPATIBILITY.md`). Application warnings (cases 27-29) are untested. No model was evaluated and no scorer exists. The earlier labels in `gemini_labels.json` are superseded and kept unchanged.
 - Contract-review gates: **complete**, closed by the owner's approval of D-013 on 2026-11-29. These were the remaining gates listed for M0:
@@ -54,8 +54,14 @@ Do not assume chat assistants share memory, files, credentials, or execution env
   - Retention (U-04), including message identity, deletion, encryption and quarantine access. Synthetic data only until it is decided.
   - Line recall measured with a real model (LIN-001). This needs a scorer, including an approved rule for pairing predicted and expected lines whose line source quotes differ; thresholds are open (U-22).
 - Open decisions, not decided by D-013: contract section 17. Check each row's "Needed before" before starting that work.
-- Next phase: frontend and backend implementation against the frozen baseline (Claude 1: backend; Claude 2: frontend). Not started.
-- Next action and owner: the project owner starts the implementation phase; merging PR #2 remains a separate owner decision.
+- Next phase: implementation against the frozen baseline (Claude 1: backend; Claude 2: frontend). Merging PR #2 remains a separate owner decision.
+
+## Backend Phase 1 (synthetic vertical slice)
+- Branch: `impl/backend-synthetic-intake`, started from `3afc446`. It is stacked on `work/backend-foundation`; merging into that branch would change PR #2, so it needs the owner.
+- Run instructions, implemented operations, stand-ins and limits: `backend/README.md`.
+- Not implemented: request editing, decisions, handling, manual drafts. The QA matrix has not been scored against the application.
+- Open decisions touched by stand-ins (none decided): U-01, U-02, U-03, U-13, U-19, U-20. No retention behaviour (U-04) and no model provider (N-7) exist.
+- Next: independent review (ChatGPT), frontend integration (Claude 2), then request editing if the owner approves the next phase.
 
 ## Session close-out template
 - Branch/commit:
