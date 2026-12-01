@@ -1,0 +1,5 @@
+# Runtime dependencies of the Phase 1 backend. The contract's own pins come first.
+-r ../contracts/v0_1/requirements.txt
+starlette==1.7.0
+uvicorn==0.54.0
+python-multipart==0.0.32
